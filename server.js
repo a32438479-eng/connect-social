@@ -1,0 +1,433 @@
+const express = require('express');
+const http = require('http');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const multer = require('multer');
+const { Server } = require('socket.io');
+
+const PORT = process.env.PORT || 3000;
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+const DATA = process.env.DATA_FILE || path.join(__dirname, 'data.json');
+const UP = path.join(__dirname, 'uploads');
+fs.mkdirSync(UP, { recursive: true });
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server, { maxHttpBufferSize: 1e7 });
+const upload = multer({ dest: UP, limits: { fileSize: 50 * 1024 * 1024 } });
+
+// قاعدة البيانات: ملف JSON محفوظ على القرص
+let db = { users: {}, sessions: {}, posts: [], messages: [], friends: [], requests: [], codes: {}, postId: 1, msgId: 1 };
+try { Object.assign(db, JSON.parse(fs.readFileSync(DATA, 'utf8'))); } catch {}
+db.logs ||= []; db.reports ||= []; db.logId ||= 1; db.reportId ||= 1;
+let saveT = null;
+function save() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    fs.writeFileSync(DATA + '.tmp', JSON.stringify(db));
+    fs.renameSync(DATA + '.tmp', DATA);
+  }, 150);
+}
+
+const online = new Map(); // username -> Set(socketId)
+const now = () => Date.now();
+const clean = s => String(s || '').trim().toLowerCase();
+const USER_RE = /^[a-z0-9_]{3,20}$/;
+const GMAIL_RE = /^[a-z0-9.]{6,30}@gmail\.com$/;
+
+const hash = (pw, salt) => crypto.scryptSync(pw, salt, 64).toString('hex');
+const newSalt = () => crypto.randomBytes(16).toString('hex');
+const findByEmail = e => Object.values(db.users).find(u => u.email === e);
+const pairKey = (a, b) => [a, b].sort().join('|');
+const friendsOf = u => db.friends.filter(k => k.split('|').includes(u)).map(k => k.split('|').find(x => x !== u));
+const areFriends = (a, b) => db.friends.includes(pairKey(a, b));
+const card = u => ({ username: u, name: db.users[u].name, bio: db.users[u].bio, online: online.has(u) });
+const fullUser = u => ({ username: u.username, name: u.name, email: u.email, bio: u.bio, role: u.role, createdAt: u.createdAt });
+
+function makeSession(username) {
+  const tok = crypto.randomBytes(32).toString('hex');
+  db.sessions[tok] = username;
+  save();
+  return tok;
+}
+function logAdmin(by, action, target) {
+  db.logs.push({ id: db.logId++, by, action, target, time: now() });
+  if (db.logs.length > 1000) db.logs.shift();
+}
+
+function auth(req, res, next) {
+  const tok = (req.headers.authorization || '').replace('Bearer ', '');
+  const un = db.sessions[tok];
+  const u = un && db.users[un];
+  if (!u) return res.status(401).json({ error: 'login' });
+  if (u.suspended) return res.status(403).json({ error: 'suspended' });
+  if (ADMIN_EMAIL && u.email === ADMIN_EMAIL && u.role !== 'admin') { u.role = 'admin'; save(); }
+  req.user = u;
+  req.token = tok;
+  next();
+}
+function adminOnly(req, res, next) {
+  auth(req, res, () => {
+    if (req.user.role !== 'admin') return res.status(403).json({ error: 'forbidden' });
+    const need = process.env.ADMIN_KEY || '';
+    if (!need) return res.status(503).json({ error: 'admin_disabled' });
+    const given = Buffer.from(String(req.headers['x-admin-key'] || ''));
+    const want = Buffer.from(need);
+    if (given.length !== want.length || !crypto.timingSafeEqual(given, want))
+      return res.status(403).json({ error: 'bad_admin_key' });
+    next();
+  });
+}
+
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+app.use('/uploads', express.static(UP));
+
+// ===== التسجيل وتأكيد الجيميل =====
+app.post('/api/register', (req, res) => {
+  const username = clean(req.body.username);
+  const email = clean(req.body.email);
+  const name = String(req.body.name || '').trim().slice(0, 40);
+  const password = String(req.body.password || '');
+  if (!USER_RE.test(username)) return res.status(400).json({ error: 'bad_username' });
+  if (!GMAIL_RE.test(email)) return res.status(400).json({ error: 'bad_gmail' });
+  if (password.length < 8) return res.status(400).json({ error: 'weak_password' });
+  if (!name) return res.status(400).json({ error: 'bad_name' });
+  if (db.users[username] || findByEmail(email)) return res.status(409).json({ error: 'username_taken' });
+  const salt = newSalt();
+  db.users[username] = { username, name, email, salt, pass: hash(password, salt), bio: '',
+    role: email === ADMIN_EMAIL ? 'admin' : 'user', createdAt: now(), lastLogin: now() };
+  save();
+  res.json({ token: makeSession(username), user: fullUser(db.users[username]) });
+});
+
+// ===== تسجيل الدخول =====
+app.post('/api/login', (req, res) => {
+  const id = clean(req.body.login);
+  const u = db.users[id] || findByEmail(id);
+  if (!u || hash(String(req.body.password || ''), u.salt) !== u.pass)
+    return res.status(401).json({ error: 'wrong_login' });
+  if (u.suspended) return res.status(403).json({ error: 'suspended' });
+  u.lastLogin = now(); save();
+  res.json({ token: makeSession(u.username), user: fullUser(u) });
+});
+
+app.post('/api/logout', auth, (req, res) => {
+  delete db.sessions[req.token]; save();
+  res.json({ ok: true });
+});
+
+// ===== الحساب الشخصي =====
+app.get('/api/me', auth, (req, res) => res.json(fullUser(req.user)));
+app.put('/api/me', auth, (req, res) => {
+  req.user.name = String(req.body.name || req.user.name).trim().slice(0, 40) || req.user.name;
+  req.user.bio = String(req.body.bio || '').slice(0, 300);
+  save();
+  res.json(fullUser(req.user));
+});
+
+app.post('/api/me/password', auth, (req, res) => {
+  const oldPw = String(req.body.old || ''), newPw = String(req.body.password || '');
+  if (hash(oldPw, req.user.salt) !== req.user.pass) return res.status(400).json({ error: 'wrong_old' });
+  if (newPw.length < 8) return res.status(400).json({ error: 'weak_password' });
+  req.user.salt = newSalt();
+  req.user.pass = hash(newPw, req.user.salt);
+  for (const t of Object.keys(db.sessions))
+    if (db.sessions[t] === req.user.username && t !== req.token) delete db.sessions[t];
+  save();
+  res.json({ ok: true });
+});
+
+app.get('/api/users', auth, (req, res) =>
+  res.json(Object.keys(db.users).map(card))
+);
+
+// ===== الصداقات والاقتراحات =====
+app.get('/api/friends', auth, (req, res) => {
+  const me = req.user.username;
+  res.json({
+    friends: friendsOf(me).map(card),
+    incoming: db.requests.filter(r => r.to === me).map(r => card(r.from)),
+    outgoing: db.requests.filter(r => r.from === me).map(r => card(r.to))
+  });
+});
+
+function acceptReq(from, to) {
+  db.requests = db.requests.filter(r => !(r.from === from && r.to === to));
+  if (!areFriends(from, to)) db.friends.push(pairKey(from, to));
+}
+
+app.post('/api/friends/:action', auth, (req, res) => {
+  const me = req.user.username, other = clean(req.body.user), a = req.params.action;
+  if (!db.users[other] || other === me) return res.status(400).json({ error: 'bad_user' });
+  if (a === 'request') {
+    if (areFriends(me, other)) return res.json({ ok: true });
+    if (db.requests.some(r => r.from === other && r.to === me)) acceptReq(other, me);
+    else if (!db.requests.some(r => r.from === me && r.to === other)) db.requests.push({ from: me, to: other, time: now() });
+  } else if (a === 'accept') {
+    if (!db.requests.some(r => r.from === other && r.to === me)) return res.status(404).json({ error: 'not_found' });
+    acceptReq(other, me);
+  } else if (a === 'reject') {
+    db.requests = db.requests.filter(r => !(r.from === other && r.to === me));
+  } else if (a === 'cancel') {
+    db.requests = db.requests.filter(r => !(r.from === me && r.to === other));
+  } else if (a === 'remove') {
+    db.friends = db.friends.filter(k => k !== pairKey(me, other));
+  } else return res.status(400).json({ error: 'bad_action' });
+  save();
+  res.json({ ok: true });
+});
+
+app.get('/api/suggestions', auth, (req, res) => {
+  const me = req.user.username;
+  const mine = friendsOf(me);
+  const pending = new Set([
+    ...db.requests.filter(r => r.from === me).map(r => r.to),
+    ...db.requests.filter(r => r.to === me).map(r => r.from)
+  ]);
+  const list = Object.keys(db.users)
+    .filter(u => u !== me && !mine.includes(u) && !pending.has(u))
+    .map(u => ({ ...card(u), mutual: friendsOf(u).filter(x => mine.includes(x)).length }))
+    .sort((a, b) => b.mutual - a.mutual)
+    .slice(0, 30);
+  res.json(list);
+});
+
+// ===== المحادثات الخاصة (بين شخصين فقط) =====
+app.get('/api/chats', auth, (req, res) => {
+  const me = req.user.username, map = {};
+  for (const m of db.messages) {
+    if (m.from !== me && m.to !== me) continue;
+    const other = m.from === me ? m.to : m.from;
+    if (!db.users[other]) continue;
+    if (!map[other] || map[other].time < m.time) map[other] = { user: card(other), last: m.text, time: m.time };
+  }
+  res.json(Object.values(map).sort((a, b) => b.time - a.time));
+});
+
+app.get('/api/messages', auth, (req, res) => {
+  const me = req.user.username, w = clean(req.query.with);
+  res.json(db.messages.filter(m => (m.from === me && m.to === w) || (m.from === w && m.to === me)));
+});
+
+app.delete('/api/messages/:id', auth, (req, res) => {
+  const id = Number(req.params.id);
+  const m = db.messages.find(x => x.id === id);
+  if (!m || m.from !== req.user.username) return res.status(403).json({ error: 'forbidden' });
+  db.messages = db.messages.filter(x => x.id !== id);
+  save();
+  relay('msg:delete', m.to, { id });
+  relay('msg:delete', m.from, { id });
+  res.json({ ok: true });
+});
+
+// ===== المنشورات =====
+const findPost = id => db.posts.find(p => p.id === Number(id));
+
+app.get('/api/posts', auth, (req, res) => res.json([...db.posts].reverse()));
+
+app.post('/api/posts', auth, upload.array('files', 10), (req, res) => {
+  const text = String(req.body.text || '').slice(0, 2000);
+  const files = (req.files || []).map(f => ({ url: '/uploads/' + f.filename, name: f.originalname, type: f.mimetype }));
+  if (!text && !files.length) return res.status(400).json({ error: 'empty' });
+  const p = { id: db.postId++, author: req.user.username, name: req.user.name, text, files,
+    likes: [], comments: [], shares: 0, time: now() };
+  db.posts.push(p); save();
+  io.emit('post:new', p);
+  res.json(p);
+});
+
+app.delete('/api/posts/:id', auth, (req, res) => {
+  const p = findPost(req.params.id);
+  if (!p) return res.status(404).json({ error: 'not_found' });
+  if (p.author !== req.user.username && req.user.role !== 'admin') return res.status(403).json({ error: 'forbidden' });
+  db.posts = db.posts.filter(x => x !== p);
+  if (p.author !== req.user.username) logAdmin(req.user.username, 'delete_post', p.id);
+  save();
+  io.emit('post:delete', p.id);
+  res.json({ ok: true });
+});
+
+app.post('/api/posts/:id/like', auth, (req, res) => {
+  const p = findPost(req.params.id);
+  if (!p) return res.status(404).json({ error: 'not_found' });
+  const u = req.user.username;
+  p.likes = p.likes.includes(u) ? p.likes.filter(x => x !== u) : [...p.likes, u];
+  save(); io.emit('post:update', p); res.json(p);
+});
+
+app.post('/api/posts/:id/comments', auth, (req, res) => {
+  const p = findPost(req.params.id);
+  const text = String(req.body.text || '').trim().slice(0, 500);
+  if (!p || !text) return res.status(400).json({ error: 'empty' });
+  p.comments.push({ id: db.cmtId = (db.cmtId || 0) + 1, name: req.user.name, author: req.user.username, text });
+  save(); io.emit('post:update', p); res.json(p);
+});
+
+app.post('/api/posts/:id/share', auth, (req, res) => {
+  const p = findPost(req.params.id);
+  if (!p) return res.status(404).json({ error: 'not_found' });
+  p.shares++; save(); io.emit('post:update', p); res.json(p);
+});
+
+// ===== لوحة الإدارة =====
+app.get('/api/admin/users', adminOnly, (req, res) => {
+  res.json(Object.values(db.users).map(u => ({
+    username: u.username, name: u.name, email: u.email, bio: u.bio, role: u.role,
+    createdAt: u.createdAt, lastLogin: u.lastLogin, online: online.has(u.username), suspended: !!u.suspended,
+    posts: db.posts.filter(p => p.author === u.username).length,
+    friends: friendsOf(u.username).length,
+    messages: db.messages.filter(m => m.from === u.username).length
+  })));
+});
+
+app.delete('/api/admin/users/:u', adminOnly, (req, res) => {
+  const u = clean(req.params.u);
+  if (u === req.user.username) return res.status(400).json({ error: 'self' });
+  if (!db.users[u]) return res.status(404).json({ error: 'not_found' });
+  delete db.users[u];
+  logAdmin(req.user.username, 'delete_user', u);
+  for (const t of Object.keys(db.sessions)) if (db.sessions[t] === u) delete db.sessions[t];
+  db.posts = db.posts.filter(p => p.author !== u);
+  db.messages = db.messages.filter(m => m.from !== u && m.to !== u);
+  db.friends = db.friends.filter(k => !k.split('|').includes(u));
+  db.requests = db.requests.filter(r => r.from !== u && r.to !== u);
+  save();
+  io.emit('presence', [...online.keys()]);
+  res.json({ ok: true });
+});
+
+app.post('/api/admin/users/:u/password', adminOnly, (req, res) => {
+  const u = clean(req.params.u);
+  const password = String(req.body.password || '');
+  if (!db.users[u]) return res.status(404).json({ error: 'not_found' });
+  if (password.length < 8) return res.status(400).json({ error: 'weak_password' });
+  db.users[u].salt = newSalt();
+  db.users[u].pass = hash(password, db.users[u].salt);
+  logAdmin(req.user.username, 'password', u);
+  // إلغاء كل جلسات هذا المستخدم ليسجل دخوله بكلمة السر الجديدة
+  for (const t of Object.keys(db.sessions)) if (db.sessions[t] === u) delete db.sessions[t];
+  save();
+  res.json({ ok: true });
+});
+
+// ----- البلاغات -----
+app.post('/api/posts/:id/report', auth, (req, res) => {
+  const p = findPost(req.params.id);
+  if (!p) return res.status(404).json({ error: 'not_found' });
+  const reason = String(req.body.reason || '').trim().slice(0, 300);
+  if (!db.reports.some(r => r.postId === p.id && r.by === req.user.username && r.status === 'open')) {
+    db.reports.push({ id: db.reportId++, postId: p.id, by: req.user.username, reason, status: 'open', time: now() });
+    save();
+  }
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/reports', adminOnly, (req, res) =>
+  res.json(db.reports.filter(r => r.status === 'open').map(r => ({ ...r, post: findPost(r.postId) || null })))
+);
+
+app.post('/api/admin/reports/:id/resolve', adminOnly, (req, res) => {
+  const r = db.reports.find(x => x.id === Number(req.params.id));
+  if (!r) return res.status(404).json({ error: 'not_found' });
+  if (req.body.action === 'delete') {
+    const p = findPost(r.postId);
+    if (p) { db.posts = db.posts.filter(x => x !== p); io.emit('post:delete', p.id); }
+    db.reports.forEach(x => { if (x.postId === r.postId) x.status = 'resolved'; });
+    logAdmin(req.user.username, 'delete_post_reported', r.postId);
+  } else {
+    r.status = 'dismissed';
+    logAdmin(req.user.username, 'dismiss_report', r.id);
+  }
+  save();
+  res.json({ ok: true });
+});
+
+// ----- تعطيل وتفعيل الحسابات -----
+app.post('/api/admin/users/:u/suspend', adminOnly, (req, res) => {
+  const u = clean(req.params.u);
+  if (u === req.user.username) return res.status(400).json({ error: 'self' });
+  if (!db.users[u]) return res.status(404).json({ error: 'not_found' });
+  db.users[u].suspended = !!req.body.on;
+  if (db.users[u].suspended)
+    for (const t of Object.keys(db.sessions)) if (db.sessions[t] === u) delete db.sessions[t];
+  logAdmin(req.user.username, db.users[u].suspended ? 'suspend' : 'unsuspend', u);
+  save();
+  io.emit('presence', [...online.keys()]);
+  res.json({ ok: true });
+});
+
+// ----- منشورات مستخدم معيّن، وسجل النشاط، والإحصائيات -----
+app.get('/api/admin/users/:u/posts', adminOnly, (req, res) =>
+  res.json(db.posts.filter(p => p.author === clean(req.params.u)).reverse())
+);
+
+app.get('/api/admin/logs', adminOnly, (req, res) => res.json([...db.logs].reverse().slice(0, 300)));
+
+app.get('/api/admin/stats', adminOnly, (req, res) => {
+  const day = 86400e3, t = now();
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const from = t - (6 - i) * day, to = from + day;
+    return { day: new Date(from).toISOString().slice(0, 10),
+      users: Object.values(db.users).filter(u => u.createdAt >= from && u.createdAt < to).length };
+  });
+  res.json({
+    users: Object.keys(db.users).length, posts: db.posts.length, messages: db.messages.length,
+    friendships: db.friends.length, online: online.size, week,
+    suspended: Object.values(db.users).filter(u => u.suspended).length,
+    reports: db.reports.filter(r => r.status === 'open').length
+  });
+});
+
+app.post('/api/admin/users/:u/role', adminOnly, (req, res) => {
+  const u = clean(req.params.u);
+  if (u === req.user.username) return res.status(400).json({ error: 'self' });
+  if (!db.users[u]) return res.status(404).json({ error: 'not_found' });
+  db.users[u].role = req.body.role === 'admin' ? 'admin' : 'user';
+  logAdmin(req.user.username, 'role', u);
+  save();
+  res.json({ ok: true });
+});
+
+// ===== Socket.IO: الرسائل الفورية ومكالمات الفيديو =====
+function relay(ev, to, payload) {
+  const s = online.get(clean(to));
+  if (s) for (const id of s) io.to(id).emit(ev, payload);
+}
+
+io.use((socket, next) => {
+  const un = db.sessions[socket.handshake.auth && socket.handshake.auth.token];
+  if (!un || !db.users[un] || db.users[un].suspended) return next(new Error('auth'));
+  socket.user = un;
+  next();
+});
+
+io.on('connection', socket => {
+  const me = socket.user;
+  if (!online.has(me)) online.set(me, new Set());
+  online.get(me).add(socket.id);
+  io.emit('presence', [...online.keys()]);
+
+  socket.on('msg:send', ({ to, text } = {}) => {
+    const t = clean(to), body = String(text || '').trim().slice(0, 2000);
+    if (!db.users[t] || t === me || !body) return;
+    const m = { id: db.msgId++, from: me, to: t, text: body, time: now() };
+    db.messages.push(m); save();
+    relay('msg', t, m);
+    relay('msg', me, m);
+  });
+
+  socket.on('call:offer', d => relay('call:offer', d.to, { from: me, offer: d.offer }));
+  socket.on('call:answer', d => relay('call:answer', d.to, { answer: d.answer }));
+  socket.on('call:ice', d => relay('call:ice', d.to, { candidate: d.candidate }));
+  socket.on('call:end', d => relay('call:end', d.to, {}));
+
+  socket.on('disconnect', () => {
+    const s = online.get(me);
+    if (s) { s.delete(socket.id); if (!s.size) online.delete(me); }
+    io.emit('presence', [...online.keys()]);
+  });
+});
+
+server.listen(PORT, () => console.log('Connect running on port ' + PORT));
