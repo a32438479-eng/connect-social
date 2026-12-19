@@ -21,6 +21,7 @@ const upload = multer({ dest: UP, limits: { fileSize: 50 * 1024 * 1024 } });
 let db = { users: {}, sessions: {}, posts: [], messages: [], friends: [], requests: [], codes: {}, postId: 1, msgId: 1 };
 try { Object.assign(db, JSON.parse(fs.readFileSync(DATA, 'utf8'))); } catch {}
 db.logs ||= []; db.reports ||= []; db.logId ||= 1; db.reportId ||= 1;
+db.feedback ||= []; db.feedbackId ||= 1;
 let saveT = null;
 function save() {
   clearTimeout(saveT);
@@ -42,8 +43,8 @@ const findByEmail = e => Object.values(db.users).find(u => u.email === e);
 const pairKey = (a, b) => [a, b].sort().join('|');
 const friendsOf = u => db.friends.filter(k => k.split('|').includes(u)).map(k => k.split('|').find(x => x !== u));
 const areFriends = (a, b) => db.friends.includes(pairKey(a, b));
-const card = u => ({ username: u, name: db.users[u].name, bio: db.users[u].bio, online: online.has(u) });
-const fullUser = u => ({ username: u.username, name: u.name, email: u.email, bio: u.bio, role: u.role, createdAt: u.createdAt });
+const card = u => ({ username: u, name: db.users[u].name, bio: db.users[u].bio, online: online.has(u), avatar: db.users[u].avatar || '', seen: db.users[u].seen || 0 });
+const fullUser = u => ({ username: u.username, name: u.name, email: u.email, bio: u.bio, role: u.role, createdAt: u.createdAt, avatar: u.avatar || '', hideFriends: !!u.hideFriends });
 
 function makeSession(username) {
   const tok = crypto.randomBytes(32).toString('hex');
@@ -123,6 +124,7 @@ app.get('/api/me', auth, (req, res) => res.json(fullUser(req.user)));
 app.put('/api/me', auth, (req, res) => {
   req.user.name = String(req.body.name || req.user.name).trim().slice(0, 40) || req.user.name;
   req.user.bio = String(req.body.bio || '').slice(0, 300);
+  if (typeof req.body.avatar === 'string' && (req.body.avatar === '' || req.body.avatar.startsWith('/uploads/'))) req.user.avatar = req.body.avatar.slice(0, 200);
   save();
   res.json(fullUser(req.user));
 });
@@ -136,6 +138,38 @@ app.post('/api/me/password', auth, (req, res) => {
   for (const t of Object.keys(db.sessions))
     if (db.sessions[t] === req.user.username && t !== req.token) delete db.sessions[t];
   save();
+  res.json({ ok: true });
+});
+
+app.get('/api/users/:u', auth, (req, res) => {
+  const u = clean(req.params.u), me = req.user.username, owner = db.users[u];
+  if (!owner) return res.status(404).json({ error: 'not_found' });
+  const posts = db.posts.filter(p => p.author === u && canSee(p, me)).reverse();
+  const hide = owner.hideFriends && u !== me;
+  res.json({ ...card(u), createdAt: owner.createdAt, friendsCount: hide ? null : friendsOf(u).length, friendsHidden: hide,
+    friend: areFriends(me, u), pending: db.requests.some(r => r.from === me && r.to === u),
+    incoming: db.requests.some(r => r.from === u && r.to === me), postsCount: posts.length, posts, isMe: u === me });
+});
+
+app.put('/api/me/email', auth, (req, res) => {
+  const email = clean(req.body.email);
+  if (!GMAIL_RE.test(email)) return res.status(400).json({ error: 'bad_gmail' });
+  if (hash(String(req.body.password || ''), req.user.salt) !== req.user.pass) return res.status(400).json({ error: 'wrong_old' });
+  const other = findByEmail(email);
+  if (other && other !== req.user) return res.status(409).json({ error: 'email_taken' });
+  req.user.email = email; save();
+  res.json(fullUser(req.user));
+});
+
+app.put('/api/me/settings', auth, (req, res) => {
+  if (typeof req.body.hideFriends === 'boolean') req.user.hideFriends = req.body.hideFriends;
+  save(); res.json(fullUser(req.user));
+});
+
+app.post('/api/feedback', auth, (req, res) => {
+  const text = String(req.body.text || '').trim().slice(0, 1000);
+  if (!text) return res.status(400).json({ error: 'empty' });
+  db.feedback.push({ id: db.feedbackId++, by: req.user.username, text, time: now() }); save();
   res.json({ ok: true });
 });
 
@@ -244,17 +278,19 @@ app.put('/api/messages/:id', auth, (req, res) => {
 
 // ===== المنشورات =====
 const findPost = id => db.posts.find(p => p.id === Number(id));
+const canSee = (p, who) => p.author === who || !p.vis || p.vis === 'public' || (p.vis === 'friends' && areFriends(who, p.author));
+const broadcastPost = (ev, p) => { for (const u of online.keys()) if (canSee(p, u)) relay(ev, u, p); };
 
-app.get('/api/posts', auth, (req, res) => res.json([...db.posts].reverse()));
+app.get('/api/posts', auth, (req, res) => res.json([...db.posts].filter(p => canSee(p, req.user.username)).reverse()));
 
 app.post('/api/posts', auth, upload.array('files', 10), (req, res) => {
   const text = String(req.body.text || '').slice(0, 2000);
   const files = (req.files || []).map(f => ({ url: '/uploads/' + f.filename, name: f.originalname, type: f.mimetype }));
   if (!text && !files.length) return res.status(400).json({ error: 'empty' });
-  const p = { id: db.postId++, author: req.user.username, name: req.user.name, text, files,
+  const p = { id: db.postId++, author: req.user.username, name: req.user.name, text, files, vis: ['public', 'friends', 'private'].includes(req.body.vis) ? req.body.vis : 'public',
     likes: [], comments: [], shares: 0, time: now() };
   db.posts.push(p); save();
-  io.emit('post:new', p);
+  broadcastPost('post:new', p);
   res.json(p);
 });
 
@@ -274,7 +310,7 @@ app.post('/api/posts/:id/like', auth, (req, res) => {
   if (!p) return res.status(404).json({ error: 'not_found' });
   const u = req.user.username;
   p.likes = p.likes.includes(u) ? p.likes.filter(x => x !== u) : [...p.likes, u];
-  save(); io.emit('post:update', p); res.json(p);
+  save(); broadcastPost('post:update', p); res.json(p);
 });
 
 app.post('/api/posts/:id/comments', auth, (req, res) => {
@@ -282,13 +318,13 @@ app.post('/api/posts/:id/comments', auth, (req, res) => {
   const text = String(req.body.text || '').trim().slice(0, 500);
   if (!p || !text) return res.status(400).json({ error: 'empty' });
   p.comments.push({ id: db.cmtId = (db.cmtId || 0) + 1, name: req.user.name, author: req.user.username, text });
-  save(); io.emit('post:update', p); res.json(p);
+  save(); broadcastPost('post:update', p); res.json(p);
 });
 
 app.post('/api/posts/:id/share', auth, (req, res) => {
   const p = findPost(req.params.id);
   if (!p) return res.status(404).json({ error: 'not_found' });
-  p.shares++; save(); io.emit('post:update', p); res.json(p);
+  p.shares++; save(); broadcastPost('post:update', p); res.json(p);
 });
 
 // ===== لوحة الإدارة =====
@@ -329,6 +365,24 @@ app.post('/api/admin/users/:u/password', adminOnly, (req, res) => {
   // إلغاء كل جلسات هذا المستخدم ليسجل دخوله بكلمة السر الجديدة
   for (const t of Object.keys(db.sessions)) if (db.sessions[t] === u) delete db.sessions[t];
   save();
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/feedback', adminOnly, (req, res) => res.json([...db.feedback].reverse()));
+
+app.put('/api/admin/users/:u/profile', adminOnly, (req, res) => {
+  const u = clean(req.params.u), o = db.users[u];
+  if (!o) return res.status(404).json({ error: 'not_found' });
+  if (req.body.name) o.name = String(req.body.name).trim().slice(0, 40);
+  if (typeof req.body.bio === 'string') o.bio = req.body.bio.slice(0, 300);
+  if (req.body.email) {
+    const e = clean(req.body.email);
+    if (!GMAIL_RE.test(e)) return res.status(400).json({ error: 'bad_gmail' });
+    const other = findByEmail(e);
+    if (other && other !== o) return res.status(409).json({ error: 'email_taken' });
+    o.email = e;
+  }
+  logAdmin(req.user.username, 'profile', u); save();
   res.json({ ok: true });
 });
 
@@ -451,7 +505,7 @@ io.on('connection', socket => {
 
   socket.on('disconnect', () => {
     const s = online.get(me);
-    if (s) { s.delete(socket.id); if (!s.size) online.delete(me); }
+    if (s) { s.delete(socket.id); if (!s.size) { online.delete(me); db.users[me].seen = now(); save(); } }
     io.emit('presence', [...online.keys()]);
   });
 });
