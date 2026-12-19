@@ -1,5 +1,5 @@
 const I18N = {
-ar:{tagline:'تواصل مع أصدقائك بالصور والملفات والمحادثات الخاصة',feed:'الرئيسية',friends:'الأصدقاء',chat:'الرسائل',profile:'حسابي',
+ar:{edited:'معدّلة',reply:'رد',copy:'نسخ',edit:'تعديل',comments:'التعليقات',viewAll:'عرض كل التعليقات',noComments:'لا توجد تعليقات بعد',typing:'يكتب...',photo:'صورة',voice:'رسالة صوتية',recording:'جارٍ التسجيل... اضغط للإرسال',editMsg:'تعديل الرسالة',save:'حفظ',ideas:'أفكار لتطوير Connect',ideasSub:'أفكار مقترحة للإصدارات القادمة.',tagline:'تواصل مع أصدقائك بالصور والملفات والمحادثات الخاصة',feed:'الرئيسية',friends:'الأصدقاء',chat:'الرسائل',profile:'حسابي',
 login:'دخول',signUp:'إنشاء الحساب',toRegister:'ليس لديك حساب؟ سجّل بالجيميل',haveAccount:'عندي حساب بالفعل',loginId:'اسم المستخدم أو الجيميل',password:'كلمة السر',username:'اسم المستخدم',name:'الاسم',
 newPost:'منشور جديد',whatsOnMind:'ماذا تفكر؟',publish:'نشر',cancel:'إلغاء',like:'إعجاب',comment:'تعليق',share:'مشاركة',writeComment:'اكتب تعليقك...',delete:'حذف',deletePost:'حذف المنشور',noPosts:'لا توجد منشورات بعد',
 confirmDelPost:'تبي تحذف هذا المنشور؟',confirmDelMsg:'تبي تحذف هذه الرسالة؟',reportReason:'سبب البلاغ:',reportSent:'تم إرسال البلاغ للإدارة',reportedBy:'بلاغ من',reason:'السبب',dismiss:'تجاهل',
@@ -19,7 +19,7 @@ e_bad_username:'اسم المستخدم: حروف إنجليزية وأرقام 
 e_bad_name:'اكتب اسمك',e_username_taken:'اسم المستخدم أو الجيميل مستخدم سابقاً',e_wrong_login:'البيانات غير صحيحة',e_forbidden:'ليس لديك صلاحية',e_self:'لا يمكنك تنفيذ هذا على حسابك',
 e_bad_user:'مستخدم غير صالح',e_empty:'اكتب نصاً أو أرفق ملفاً',e_generic:'حدث خطأ، حاول مرة أخرى',e_not_found:'غير موجود',e_login:'سجّل دخولك من جديد',
 e_suspended:'هذا الحساب معطّل',e_wrong_old:'كلمة السر الحالية غير صحيحة',e_bad_admin_key:'مفتاح الإدارة غير صحيح',e_admin_disabled:'لوحة الإدارة غير مفعّلة (أضف ADMIN_KEY)'},
-en:{tagline:'Connect with friends through photos, files and private chats',feed:'Home',friends:'Friends',chat:'Messages',profile:'Profile',
+en:{edited:'edited',reply:'Reply',copy:'Copy',edit:'Edit',comments:'Comments',viewAll:'View all comments',noComments:'No comments yet',typing:'typing...',photo:'Photo',voice:'Voice message',recording:'Recording... tap to send',editMsg:'Edit message',save:'Save',ideas:'Ideas to improve Connect',ideasSub:'Suggested features for the next versions.',tagline:'Connect with friends through photos, files and private chats',feed:'Home',friends:'Friends',chat:'Messages',profile:'Profile',
 login:'Log in',signUp:'Create account',toRegister:'No account? Sign up with Gmail',haveAccount:'I already have an account',loginId:'Username or Gmail',password:'Password',username:'Username',name:'Name',
 newPost:'New post',whatsOnMind:"What's on your mind?",publish:'Post',cancel:'Cancel',like:'Like',comment:'Comment',share:'Share',writeComment:'Write a comment...',delete:'Delete',deletePost:'Delete post',noPosts:'No posts yet',
 confirmDelPost:'Delete this post?',confirmDelMsg:'Delete this message?',reportReason:'Reason for report:',reportSent:'Report sent to admins',reportedBy:'Reported by',reason:'Reason',dismiss:'Dismiss',
@@ -69,6 +69,12 @@ const P = {
   userPlus:'<circle cx="10" cy="8" r="4"/><path d="M2.5 20c.6-3.5 3.3-5.5 7.5-5.5s6.9 2 7.5 5.5M19 8v6M16 11h6"/>',
   userMinus:'<circle cx="10" cy="8" r="4"/><path d="M2.5 20c.6-3.5 3.3-5.5 7.5-5.5s6.9 2 7.5 5.5M16 11h6"/>',
   mute:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M3.5 3.5l17 17"/>',
+  refresh:'<path d="M20 12a8 8 0 1 1-2.35-5.65M20 4v5h-5"/>',
+  reply:'<path d="M9 15 4 10l5-5M4 10h10a6 6 0 0 1 6 6v2"/>',
+  copy:'<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 9"/>',
+  bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
 };
 const ic = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
 const hydrate = (root = document) => root.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = ic(el.dataset.ic); });
@@ -164,15 +170,39 @@ async function startApp() {
   $('auth').classList.add('hidden');
   $('app').classList.remove('hidden');
   socket = io({ auth: { token } });
-  socket.on('presence', async list => { online = new Set(list); await loadUsers(); renderView(); });
+  socket.on('presence', async list => { online = new Set(list); await loadUsers(); renderView(); setTyping(false); });
   socket.on('post:new', p => { posts.unshift(p); if (view === 'feed') renderFeed(); });
-  socket.on('post:update', p => { const i = posts.findIndex(x => x.id === p.id); if (i > -1) posts[i] = p; else posts.unshift(p); if (view === 'feed') renderFeed(); });
+  socket.on('post:update', p => {
+    const i = posts.findIndex(x => x.id === p.id);
+    if (i > -1) posts[i] = p; else posts.unshift(p);
+    if (view === 'feed') renderFeed();
+    if (commentsPostId === p.id && $('comments').classList.contains('open')) paintComments();
+  });
   socket.on('post:delete', id => { posts = posts.filter(p => p.id !== id); if (view === 'feed') renderFeed(); });
   socket.on('msg', async m => {
-    if (chatWith && (m.from === chatWith || m.to === chatWith)) appendMsg(m);
+    if (chatWith && (m.from === chatWith || m.to === chatWith)) paint(m, true);
     if (view === 'chat') { await loadChats(); if (!chatWith) renderChats(); }
   });
-  socket.on('msg:delete', ({ id }) => document.querySelector(`[data-id="${id}"]`)?.remove());
+  socket.on('msg:update', m => {
+    const i = MSGS.findIndex(x => x.id === m.id);
+    if (i > -1) MSGS[i] = m;
+    document.querySelector(`[data-id="${m.id}"]`)?.replaceWith(msgEl(m));
+  });
+  socket.on('msg:delete', ({ id }) => {
+    MSGS = MSGS.filter(x => x.id !== id);
+    document.querySelector(`[data-id="${id}"]`)?.remove();
+  });
+  socket.on('chat:cleared', async ({ with: w }) => {
+    if (chatWith === w) { MSGS = []; $('messages').innerHTML = ''; }
+    await loadChats();
+    if (view === 'chat' && !chatWith) renderChats();
+  });
+  socket.on('typing', d => {
+    if (!chatWith || d.from !== chatWith) return;
+    setTyping(true);
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => setTyping(false), 2500);
+  });
   socket.on('call:offer', onOffer);
   socket.on('call:answer', async d => {
     if (!pc) return;
@@ -192,27 +222,32 @@ async function showView(v) {
   if (v === 'admin' && !adminKey) { adminKey = prompt(t('adminKeyPrompt')) || ''; if (!adminKey) return; }
   view = v;
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'view-' + v));
-  const order = ['feed', 'friends', 'chat', 'profile'];
-  const idx = order.indexOf(v);
+  const idx = ['feed', 'friends', 'chat', 'profile'].indexOf(v);
   document.querySelectorAll('.tabs [data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === v));
-  const ind = $('ind');
-  ind.style.opacity = idx > -1 ? 1 : 0;
-  if (idx > -1) ind.style.insetInlineStart = `calc(6px + ${idx} * (100% - 12px) / 4)`;
-  if (v === 'feed') await loadPosts();
-  if (v === 'friends' || v === 'profile') await loadFriends();
-  if (v === 'chat') await loadChats();
-  if (v === 'admin') await loadAdmin();
+  $('ind').style.opacity = idx > -1 ? 1 : 0;
+  if (idx > -1) $('ind').style.insetInlineStart = `calc(6px + ${idx} * (100% - 12px) / 4)`;
+  await reload();
   renderView();
+}
+async function reload() {
+  if (view === 'feed') await loadPosts();
+  if (view === 'friends' || view === 'profile') await loadFriends();
+  if (view === 'chat') await loadChats();
+  if (view === 'admin') await loadAdmin();
 }
 window.showView = showView;
 document.querySelectorAll('.tabs [data-view]').forEach(b => b.onclick = () => showView(b.dataset.view));
+$('refresh').onclick = async () => {
+  $('refresh').classList.add('spin');
+  await run(() => reload().then(renderView));
+  setTimeout(() => $('refresh').classList.remove('spin'), 600);
+};
+$('gear').onclick = () => openSettings();
 
 function renderView() {
   if (!me) return;
-  const titles = { feed: 'feed', friends: 'friends', chat: 'chat', profile: 'profile', admin: 'adminPanel' };
-  $('title').textContent = t(titles[view]);
-  $('top-actions').innerHTML = view === 'profile'
-    ? `<button class="icon-btn glass-btn" onclick="openSettings()" aria-label="settings">${ic('gear')}</button>` : '';
+  $('title').textContent = t({ feed: 'feed', friends: 'friends', chat: 'chat', profile: 'profile', admin: 'adminPanel' }[view]);
+  $('gear').classList.toggle('hidden', view !== 'profile');
   if (view === 'feed') renderFeed();
   if (view === 'friends') renderFriends();
   if (view === 'chat' && !chatWith) renderChats();
@@ -222,6 +257,7 @@ function renderView() {
 }
 
 // ===== المنشورات =====
+let commentsPostId = null;
 function fileHTML(f) {
   if (f.type.startsWith('image/')) return `<img class="media" src="${esc(f.url)}" alt="">`;
   if (f.type.startsWith('video/')) return `<video class="media" src="${esc(f.url)}" controls playsinline></video>`;
@@ -245,26 +281,45 @@ function renderFeed() {
         <button onclick="commentPost(${p.id})">${ic('comment')}<span>${p.comments.length} ${t('comment')}</span></button>
         <button onclick="sharePost(${p.id})">${ic('share')}<span>${p.shares} ${t('share')}</span></button>
       </div>
-      ${p.comments.slice(-3).map(c => `<div class="cmt"><b>${esc(c.name)}</b> ${esc(c.text)}</div>`).join('')}
+      ${p.comments.slice(-2).map(c => `<div class="cmt"><b>${esc(c.name)}</b> ${esc(c.text)}</div>`).join('')}
+      ${p.comments.length > 2 ? `<button class="more" onclick="commentPost(${p.id})">${t('viewAll')}</button>` : ''}
     </article>`;
   }).join('') : `<p class="empty">${t('noPosts')}</p>`;
 }
 window.likePost = id => run(() => api(`/api/posts/${id}/like`, { method: 'POST' }));
-window.commentPost = id => run(async () => {
-  const text = prompt(t('writeComment'));
-  if (text && text.trim()) await api(`/api/posts/${id}/comments`, { method: 'POST', body: { text } });
-});
+window.sharePost = id => run(() => api(`/api/posts/${id}/share`, { method: 'POST' }));
 window.reportPost = id => run(async () => {
   const reason = prompt(t('reportReason'));
   if (reason === null) return;
   await api(`/api/posts/${id}/report`, { method: 'POST', body: { reason } });
   alert(t('reportSent'));
 });
-window.sharePost = id => run(() => api(`/api/posts/${id}/share`, { method: 'POST' }));
 window.delPost = id => run(async () => {
   if (!confirm(t('confirmDelPost'))) return;
   await api(`/api/posts/${id}`, { method: 'DELETE' });
 });
+window.commentPost = id => {
+  commentsPostId = id;
+  paintComments();
+  openLayer('comments');
+  setTimeout(() => $('cm-list').scrollTo({ top: 1e9 }), 350);
+};
+function paintComments() {
+  const p = posts.find(x => x.id === commentsPostId);
+  if (!p) return;
+  $('cm-title').textContent = `${t('comments')} (${p.comments.length})`;
+  $('cm-list').innerHTML = p.comments.length ? p.comments.map(c => `
+    <div class="cm-row"><div class="avatar sm">${esc((c.name || '?')[0])}</div>
+      <div class="cbub"><b>${esc(c.name)}</b><div>${esc(c.text)}</div></div></div>`).join('')
+    : `<p class="empty">${t('noComments')}</p>`;
+}
+$('cm-form').onsubmit = e => {
+  e.preventDefault();
+  const text = $('cm-input').value.trim();
+  if (!text || !commentsPostId) return;
+  $('cm-input').value = '';
+  run(() => api(`/api/posts/${commentsPostId}/comments`, { method: 'POST', body: { text } }));
+};
 $('fab').onclick = () => $('modal').classList.remove('hidden');
 $('cancel-post').onclick = () => $('modal').classList.add('hidden');
 $('publish').onclick = () => run(async () => {
@@ -304,6 +359,9 @@ window.fr = (action, user) => run(async () => {
 });
 
 // ===== المحادثات =====
+let MSGS = [], replyTo = null, typingTimer = null, lastTyping = 0, rec = null, recChunks = [];
+const openOverlay = id => $(id).classList.remove('hidden');
+const closeOverlay = id => $(id).classList.add('hidden');
 function renderChats() {
   $('chat-list').innerHTML = CHATS.map(c => `
     <div class="row" onclick="openChat('${esc(c.user.username)}')">
@@ -314,40 +372,131 @@ function renderChats() {
 }
 window.openChatWith = async u => { await showView('chat'); await openChat(u); };
 window.openChat = async u => {
-  chatWith = u;
+  chatWith = u; setReply(null);
   const name = (CHATS.find(c => c.user.username === u)?.user.name) || (users.find(x => x.username === u)?.name) || u;
   $('chat-with').textContent = name;
   $('chat-av').textContent = (name || '?')[0];
-  $('messages').innerHTML = '';
+  setTyping(false);
   openLayer('chatbox');
-  const msgs = await api(`/api/messages?with=${encodeURIComponent(u)}`);
-  msgs.forEach(appendMsg);
+  await drawChat(u);
 };
+async function drawChat(u) {
+  MSGS = await api(`/api/messages?with=${encodeURIComponent(u)}`);
+  $('messages').innerHTML = '';
+  MSGS.forEach(m => $('messages').appendChild(msgEl(m)));
+  $('messages').scrollTop = 1e9;
+}
+function setTyping(on) {
+  const s = $('chat-status');
+  s.textContent = on ? t('typing') : (online.has(chatWith) ? t('online') : t('offline'));
+  s.classList.toggle('live', !!on);
+}
+$('chat-refresh').onclick = () => { if (chatWith) run(() => drawChat(chatWith)); };
 $('back-chat').onclick = () => {
   chatWith = null;
   closeLayer('chatbox');
   setTimeout(() => { if (view === 'chat') renderChats(); }, 300);
 };
-function appendMsg(m) {
+function msgEl(m) {
   const d = document.createElement('div');
   d.className = 'bubble' + (m.from === me.username ? ' mine' : '');
   d.dataset.id = m.id;
-  d.textContent = m.text;
-  if (m.from === me.username) {
-    d.title = t('delete');
-    d.onclick = () => { if (confirm(t('confirmDelMsg'))) api(`/api/messages/${m.id}`, { method: 'DELETE' }).catch(() => {}); };
-  }
-  $('messages').appendChild(d);
+  let h = '';
+  if (m.reply) h += `<div class="quote">${esc(m.reply.text)}</div>`;
+  if (m.type === 'image' && m.file) h += `<img class="chat-img" src="${esc(m.file.url)}" alt="">`;
+  if (m.type === 'audio' && m.file) h += `<audio controls preload="metadata" src="${esc(m.file.url)}"></audio>`;
+  if (m.text) h += `<div>${esc(m.text)}</div>`;
+  const time = new Date(m.time).toLocaleTimeString(lang === 'ar' ? 'ar' : 'en', { hour: '2-digit', minute: '2-digit' });
+  h += `<div class="meta">${m.edited ? t('edited') + ' · ' : ''}${time}</div>`;
+  d.innerHTML = h;
+  d.addEventListener('click', e => { if (!e.target.closest('audio')) openMsgMenu(m); });
+  return d;
+}
+function paint(m) {
+  if (!MSGS.some(x => x.id === m.id)) MSGS.push(m);
+  $('messages').appendChild(msgEl(m));
   $('messages').scrollTo({ top: 1e9, behavior: 'smooth' });
+}
+function setReply(m) {
+  replyTo = m;
+  $('reply-bar').classList.toggle('show', !!m);
+  if (m) $('reply-text').textContent = m.text || t(m.type === 'audio' ? 'voice' : 'photo');
+}
+$('reply-x').onclick = () => setReply(null);
+function openMsgMenu(m) {
+  const mine = m.from === me.username;
+  const acts = [['reply', 'reply', () => { setReply(m); $('msg-input').focus(); }]];
+  if (m.text) acts.push(['copy', 'copy', () => navigator.clipboard?.writeText(m.text).catch(() => {})]);
+  if (mine && (!m.type || m.type === 'text')) acts.push(['edit', 'edit', () => openEdit(m)]);
+  if (mine) acts.push(['trash', 'delete', () => { if (confirm(t('confirmDelMsg'))) api(`/api/messages/${m.id}`, { method: 'DELETE' }).catch(() => {}); }, true]);
+  const box = $('msg-menu');
+  box.innerHTML = `<div class="sheet menu-sheet">${acts.map(([icn, label, , danger], i) =>
+    `<button class="menu-item ${danger ? 'danger-t' : ''}" data-i="${i}">${ic(icn)}<span>${t(label)}</span></button>`).join('')}</div>`;
+  box.querySelectorAll('.menu-item').forEach(b => b.onclick = () => { closeOverlay('msg-menu'); acts[+b.dataset.i][2](); });
+  openOverlay('msg-menu');
+}
+$('msg-menu').onclick = e => { if (e.target.id === 'msg-menu') closeOverlay('msg-menu'); };
+function openEdit(m) {
+  $('edit-box').value = m.text;
+  $('edit-save').onclick = () => run(async () => {
+    const text = $('edit-box').value.trim();
+    if (!text) return;
+    await api(`/api/messages/${m.id}`, { method: 'PUT', body: { text } });
+    closeOverlay('edit');
+  });
+  $('edit-cancel').onclick = () => closeOverlay('edit');
+  openOverlay('edit');
 }
 $('msg-form').onsubmit = e => {
   e.preventDefault();
   const text = $('msg-input').value.trim();
   if (!text || !chatWith) return;
-  socket.emit('msg:send', { to: chatWith, text });
+  socket.emit('msg:send', { to: chatWith, text, replyTo: replyTo?.id });
   $('msg-input').value = '';
+  setReply(null);
+};
+$('msg-input').oninput = () => {
+  if (!chatWith || Date.now() - lastTyping < 1500) return;
+  lastTyping = Date.now();
+  socket.emit('typing', { to: chatWith });
+};
+$('msg-input').onfocus = () => setTimeout(() => $('messages').scrollTo({ top: 1e9 }), 300);
+async function sendFile(file, type) {
+  const fd = new FormData();
+  fd.append('file', file);
+  const up = await api('/api/chat/upload', { method: 'POST', body: fd });
+  socket.emit('msg:send', { to: chatWith, type, file: up, replyTo: replyTo?.id });
+  setReply(null);
+}
+$('attach').onclick = () => $('img-file').click();
+$('img-file').onchange = () => run(async () => {
+  const f = $('img-file').files[0];
+  $('img-file').value = '';
+  if (f && chatWith) await sendFile(f, 'image');
+});
+$('voice').onclick = async () => {
+  if (rec) { rec.stop(); return; }
+  if (!chatWith) return;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch { return alert('Microphone permission denied'); }
+  rec = new MediaRecorder(stream);
+  recChunks = [];
+  rec.ondataavailable = e => { if (e.data.size) recChunks.push(e.data); };
+  rec.onstop = () => {
+    stream.getTracks().forEach(tr => tr.stop());
+    const blob = new Blob(recChunks, { type: rec.mimeType || 'audio/webm' });
+    rec = null;
+    $('voice').classList.remove('rec');
+    $('msg-input').placeholder = t('typeMsg');
+    if (blob.size > 2000) run(() => sendFile(new File([blob], 'voice.webm', { type: blob.type }), 'audio'));
+  };
+  rec.start();
+  $('voice').classList.add('rec');
+  $('msg-input').placeholder = t('recording');
 };
 
+// ===== الأصدقاء: تبويبات منفصلة =====
 // ===== الملف الشخصي =====
 function renderProfile() {
   const mine = posts.filter(p => p.author === me.username);
@@ -377,6 +526,10 @@ window.saveProfile = () => run(async () => {
 });
 
 // ===== الإعدادات =====
+const IDEAS = {
+  ar: ['إشعارات فورية عند وصول رسالة أو طلب صداقة', 'قصص تختفي بعد 24 ساعة', 'ردود فعل بالإيموجي على الرسائل والمنشورات', 'بحث داخل المحادثات', 'مجموعات دردشة بين عدة أصدقاء', 'حظر المستخدمين وكتم المحادثات', 'تثبيت التطبيق على الشاشة الرئيسية (PWA)', 'خصوصية المنشور: عام أو للأصدقاء فقط'],
+  en: ['Instant notifications for messages and requests', 'Stories that disappear after 24 hours', 'Emoji reactions on messages and posts', 'Search inside chats', 'Group chats between friends', 'Block and mute users', 'Install as an app on the home screen (PWA)', 'Post privacy: public or friends only']
+};
 function openSettings() { renderSettings(); openLayer('settings'); }
 window.openSettings = openSettings;
 function renderSettings() {
@@ -406,7 +559,10 @@ function renderSettings() {
     <div class="group glass">
       <div class="set-row" onclick="switchAccount()"><span class="set-ic">${ic('user')}</span><b>${t('switchAcc')}</b><span class="chev">${ic('chev')}</span></div>
       <div class="set-row" onclick="logout()"><span class="set-ic red">${ic('logout')}</span><b style="color:#ff3b30">${t('logout')}</b></div>
-    </div>`;
+    </div>
+    <h4 class="grp-title">${t('ideas')}</h4>
+    <div class="group glass">${IDEAS[lang].map(x => `<div class="idea"><span class="set-ic">${ic('bulb')}</span><span>${esc(x)}</span></div>`).join('')}</div>
+    <p class="foot">${t('ideasSub')}</p>`;
   hydrate(body);
 }
 window.toggleLang = toggleLang;
@@ -599,3 +755,9 @@ function endCall() {
   try { me = await api('/api/me'); startApp(); }
   catch { localStorage.removeItem('token'); token = ''; }
 })();
+
+if (window.visualViewport) {
+  const fit = () => document.querySelectorAll('.layer').forEach(l => { l.style.height = visualViewport.height + 'px'; });
+  visualViewport.addEventListener('resize', fit);
+  fit();
+}
