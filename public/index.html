@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0b0b0f">
 <title>Connect</title>
 <link rel="stylesheet" href="style.css">
@@ -34,7 +34,10 @@
 <main id="app" class="hidden">
   <header class="topbar">
     <h2 id="title"></h2>
-    <div id="top-actions"></div>
+    <div class="top-acts">
+      <button id="refresh" class="icon-btn glass-btn" aria-label="refresh"><span data-ic="refresh"></span></button>
+      <button id="gear" class="icon-btn glass-btn hidden" aria-label="settings"><span data-ic="gear"></span></button>
+    </div>
   </header>
 
   <section id="view-feed" class="view"><div id="feed"></div></section>
@@ -55,16 +58,38 @@
   <button id="fab" class="fab" aria-label="new post"><span data-ic="plus"></span></button>
 </main>
 
-<!-- الدردشة: طبقة ثابتة، الرأس والمُدخل لا يتحركان -->
+<!-- الدردشة: الرأس ومربع الكتابة ثابتان، والمنطقة الوسطى فقط تتحرك -->
 <section id="chatbox" class="layer">
   <header class="layer-head glass">
     <button class="icon-btn glass-btn back" id="back-chat" aria-label="back"><span data-ic="back"></span></button>
-    <div class="head-who"><div class="avatar sm" id="chat-av"></div><b id="chat-with"></b></div>
+    <div class="head-who">
+      <div class="avatar sm" id="chat-av"></div>
+      <div><b id="chat-with"></b><small id="chat-status"></small></div>
+    </div>
+    <button class="icon-btn glass-btn" id="chat-refresh" aria-label="refresh"><span data-ic="refresh"></span></button>
     <button class="icon-btn glass-btn" id="call-btn" aria-label="call"><span data-ic="video"></span></button>
   </header>
   <div id="messages"></div>
+  <div id="reply-bar" class="reply-bar glass"><span id="reply-text"></span><button id="reply-x" class="icon-btn" aria-label="close"><span data-ic="x"></span></button></div>
   <form id="msg-form" class="composer glass">
+    <button type="button" class="icon-btn" id="attach" aria-label="attach"><span data-ic="photo"></span></button>
+    <input type="file" id="img-file" accept="image/*" class="hidden">
     <input id="msg-input" data-i18n-ph="typeMsg" autocomplete="off">
+    <button type="button" class="icon-btn" id="voice" aria-label="voice"><span data-ic="mic"></span></button>
+    <button class="send" aria-label="send"><span data-ic="send"></span></button>
+  </form>
+</section>
+
+<!-- التعليقات -->
+<section id="comments" class="layer">
+  <header class="layer-head glass">
+    <button class="icon-btn glass-btn back" data-close="comments" aria-label="back"><span data-ic="back"></span></button>
+    <b class="head-title" id="cm-title"></b>
+    <span style="width:40px"></span>
+  </header>
+  <div id="cm-list" class="cm-list"></div>
+  <form id="cm-form" class="composer glass">
+    <input id="cm-input" data-i18n-ph="writeComment" autocomplete="off">
     <button class="send" aria-label="send"><span data-ic="send"></span></button>
   </form>
 </section>
@@ -78,6 +103,19 @@
   </header>
   <div class="layer-body" id="settings-body"></div>
 </section>
+
+<div id="msg-menu" class="overlay hidden"></div>
+
+<div id="edit" class="overlay hidden">
+  <div class="sheet">
+    <h3 style="margin-bottom:12px" data-i18n="editMsg"></h3>
+    <textarea id="edit-box" rows="3"></textarea>
+    <div class="row-btns">
+      <button id="edit-cancel" class="chip" data-i18n="cancel"></button>
+      <button id="edit-save" class="chip ok" data-i18n="save"></button>
+    </div>
+  </div>
+</div>
 
 <div id="modal" class="overlay hidden">
   <div class="sheet">
