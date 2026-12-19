@@ -174,6 +174,9 @@ app.post('/api/friends/:action', auth, (req, res) => {
     db.requests = db.requests.filter(r => !(r.from === me && r.to === other));
   } else if (a === 'remove') {
     db.friends = db.friends.filter(k => k !== pairKey(me, other));
+    db.messages = db.messages.filter(m => !((m.from === me && m.to === other) || (m.from === other && m.to === me)));
+    relay('chat:cleared', me, { with: other });
+    relay('chat:cleared', other, { with: me });
   } else return res.status(400).json({ error: 'bad_action' });
   save();
   res.json({ ok: true });
@@ -220,6 +223,23 @@ app.delete('/api/messages/:id', auth, (req, res) => {
   relay('msg:delete', m.to, { id });
   relay('msg:delete', m.from, { id });
   res.json({ ok: true });
+});
+
+app.post('/api/chat/upload', auth, upload.single('file'), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'empty' });
+  res.json({ url: '/uploads/' + req.file.filename, name: req.file.originalname, type: req.file.mimetype });
+});
+
+app.put('/api/messages/:id', auth, (req, res) => {
+  const m = db.messages.find(x => x.id === Number(req.params.id));
+  if (!m || m.from !== req.user.username) return res.status(403).json({ error: 'forbidden' });
+  if (m.type && m.type !== 'text') return res.status(400).json({ error: 'empty' });
+  const text = String(req.body.text || '').trim().slice(0, 2000);
+  if (!text) return res.status(400).json({ error: 'empty' });
+  m.text = text; m.edited = true; save();
+  relay('msg:update', m.to, m);
+  relay('msg:update', m.from, m);
+  res.json(m);
 });
 
 // ===== المنشورات =====
@@ -409,10 +429,15 @@ io.on('connection', socket => {
   online.get(me).add(socket.id);
   io.emit('presence', [...online.keys()]);
 
-  socket.on('msg:send', ({ to, text } = {}) => {
+  socket.on('msg:send', ({ to, text, type, file, replyTo } = {}) => {
     const t = clean(to), body = String(text || '').trim().slice(0, 2000);
-    if (!db.users[t] || t === me || !body) return;
-    const m = { id: db.msgId++, from: me, to: t, text: body, time: now() };
+    const kind = ['text', 'image', 'audio'].includes(type) ? type : 'text';
+    if (!db.users[t] || t === me || (!body && !file)) return;
+    const m = { id: db.msgId++, from: me, to: t, text: body, type: kind, time: now() };
+    if (file && String(file.url || '').startsWith('/uploads/')) m.file = { url: String(file.url), name: String(file.name || '').slice(0, 120) };
+    const r = replyTo && db.messages.find(x => x.id === Number(replyTo));
+    if (r && ((r.from === me && r.to === t) || (r.from === t && r.to === me)))
+      m.reply = { id: r.id, text: (r.text || (r.type === 'audio' ? 'رسالة صوتية' : 'صورة')).slice(0, 120) };
     db.messages.push(m); save();
     relay('msg', t, m);
     relay('msg', me, m);
@@ -422,6 +447,7 @@ io.on('connection', socket => {
   socket.on('call:answer', d => relay('call:answer', d.to, { answer: d.answer }));
   socket.on('call:ice', d => relay('call:ice', d.to, { candidate: d.candidate }));
   socket.on('call:end', d => relay('call:end', d.to, {}));
+  socket.on('typing', d => relay('typing', d && d.to, { from: me }));
 
   socket.on('disconnect', () => {
     const s = online.get(me);
