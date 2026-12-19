@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Connect</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="auth" class="auth">
+  <div class="card">
+    <div class="logo">✦</div>
+    <h1>Connect</h1>
+    <p class="sub" data-i18n="tagline"></p>
+
+    <div id="f-login">
+      <input id="l-id" data-i18n-ph="loginId" autocomplete="username">
+      <input id="l-pw" type="password" data-i18n-ph="password" autocomplete="current-password">
+      <button id="btn-login" class="btn-grad" data-i18n="login"></button>
+      <button class="link" id="go-register" data-i18n="toRegister"></button>
+    </div>
+
+    <div id="f-register" class="hidden">
+      <input id="r-user" data-i18n-ph="username" autocomplete="off">
+      <input id="r-name" data-i18n-ph="name">
+      <input id="r-email" type="email" placeholder="you@gmail.com" autocomplete="email">
+      <input id="r-pw" type="password" data-i18n-ph="password" autocomplete="new-password">
+      <button id="btn-register" class="btn-grad" data-i18n="signUp"></button>
+      <button class="link" id="go-login" data-i18n="haveAccount"></button>
+    </div>
+  </div>
+</section>
+
+<main id="app" class="hidden">
+  <header class="topbar">
+    <div style="display:flex;gap:8px">
+      <button id="lang" class="chip"></button>
+      <button id="theme" class="chip">☀ / ☾</button>
+    </div>
+    <h2 id="title"></h2>
+  </header>
+
+  <section id="view-feed" class="view"><div id="feed"></div></section>
+  <section id="view-friends" class="view hidden"><div id="friends-body"></div></section>
+
+  <section id="view-chat" class="view hidden">
+    <div id="chat-list"></div>
+    <div id="chatbox" class="hidden">
+      <div class="chat-head">
+        <button id="back-chat" class="chip">›</button>
+        <b id="chat-with"></b>
+        <button id="call-btn" class="chip gold" data-i18n="call"></button>
+      </div>
+      <div id="messages"></div>
+      <form id="msg-form">
+        <input id="msg-input" data-i18n-ph="typeMsg" autocomplete="off">
+        <button class="btn-grad small">➤</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="view-profile" class="view hidden"><div id="profile"></div></section>
+  <section id="view-admin" class="view hidden"><div id="admin-body"></div></section>
+
+  <nav class="bottom">
+    <button data-view="feed"><span>🏠</span><small data-i18n="feed"></small></button>
+    <button data-view="friends"><span>👥</span><small data-i18n="friends"></small></button>
+    <button id="fab" class="fab">+</button>
+    <button data-view="chat"><span>💬</span><small data-i18n="chat"></small></button>
+    <button data-view="profile"><span>👤</span><small data-i18n="profile"></small></button>
+  </nav>
+</main>
+
+<div id="modal" class="overlay hidden">
+  <div class="sheet">
+    <h3 style="margin-bottom:12px" data-i18n="newPost"></h3>
+    <textarea id="post-text" rows="4" data-i18n-ph="whatsOnMind"></textarea>
+    <input id="post-files" type="file" multiple accept="image/*,video/*,*/*">
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button id="cancel-post" class="chip" data-i18n="cancel"></button>
+      <button id="publish" class="btn-grad small" data-i18n="publish"></button>
+    </div>
+  </div>
+</div>
+
+<div id="incoming" class="overlay hidden">
+  <div class="sheet" style="text-align:center">
+    <div class="avatar" style="margin:0 auto 12px;width:70px;height:70px;font-size:28px">📞</div>
+    <p style="color:var(--muted)" data-i18n="incoming"></p>
+    <h3 id="incoming-name" style="margin:6px 0 16px"></h3>
+    <div style="display:flex;gap:10px">
+      <button id="reject" class="btn-gold" style="background:#ef4444;color:#fff" data-i18n="reject"></button>
+      <button id="accept" class="btn-grad" data-i18n="accept"></button>
+    </div>
+  </div>
+</div>
+
+<div id="call" class="videos hidden">
+  <video id="remoteVideo" autoplay playsinline></video>
+  <video id="localVideo" autoplay playsinline muted></video>
+  <button id="end-call" class="call-end">✕</button>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
