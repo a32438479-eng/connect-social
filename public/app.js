@@ -1,68 +1,92 @@
 const I18N = {
-  ar: {
-    tagline:'تواصل مع أصدقائك بالصور والملفات والمحادثات الخاصة', feed:'الرئيسية', friends:'الأصدقاء', chat:'الرسائل', profile:'حسابي',
-    setPw:'تعيين كلمة سر جديدة', tab_users:'المستخدمون', tab_reports:'البلاغات', tab_logs:'سجل النشاط', tab_stats:'الإحصائيات', search:'بحث بالاسم أو الجيميل', suspend:'تعطيل مؤقت', unsuspend:'تفعيل الحساب', suspended:'معطّل', noUsers:'لا يوجد مستخدمون', noReports:'لا توجد بلاغات مفتوحة', noLogs:'لا يوجد نشاط بعد', reportedBy:'بلاغ من', reason:'السبب', dismiss:'تجاهل', report:'إبلاغ', reportReason:'سبب البلاغ:', reportSent:'تم إرسال البلاغ للإدارة', totalUsers:'مستخدم', totalMsgs:'رسالة', activeNow:'متصل الآن', suspendedCount:'حسابات معطّلة', openReports:'بلاغات مفتوحة', newUsersWeek:'مستخدمون جدد آخر 7 أيام', viewPosts:'منشوراته', act_suspend:'عطّل حساباً', act_unsuspend:'فعّل حساباً', act_delete_user:'حذف حساباً', act_role:'غيّر صلاحية حساب', act_password:'عيّن كلمة سر لحساب', act_delete_post:'حذف منشوراً', act_delete_post_reported:'حذف منشوراً مبلّغاً عنه', act_dismiss_report:'تجاهل بلاغاً', e_suspended:'هذا الحساب معطّل', changePw:'تغيير كلمة السر', curPw:'كلمة السر الحالية', newPw2:'كلمة السر الجديدة', pwSaved:'تم تغيير كلمة السر', adminKeyPrompt:'أدخل مفتاح لوحة الإدارة', e_wrong_old:'كلمة السر الحالية غير صحيحة', e_bad_admin_key:'مفتاح الإدارة غير صحيح', e_admin_disabled:'لوحة الإدارة غير مفعّلة (أضف ADMIN_KEY)', newPwPrompt:'كلمة السر الجديدة للمستخدم {u} (8 أحرف على الأقل):', pwChanged:'تم تغيير كلمة السر، وتم تسجيل خروج المستخدم', login:'دخول', signUp:'إنشاء الحساب', toRegister:'ليس لديك حساب؟ سجّل بالجيميل', forgot:'نسيت كلمة السر؟', loginId:'اسم المستخدم أو الجيميل',
-    password:'كلمة السر', username:'اسم المستخدم', name:'الاسم', email:'البريد (Gmail)', code:'الرمز المكوّن من 6 أرقام',
-    newPw:'كلمة السر الجديدة (8 أحرف على الأقل)', sendCode:'أرسل الرمز', verifyBtn:'تأكيد الحساب', resetBtn:'تغيير كلمة السر',
-    haveAccount:'عندي حساب بالفعل', toLogin:'رجوع لتسجيل الدخول',
-    verifyHint:'أرسلنا رمزاً إلى بريدك الجيميل. أدخله لتفعيل الحساب.', forgotHint:'أدخل الجيميل المسجل، وسنرسل لك رمز استعادة.',
-    resetHint:'أدخل الرمز المرسل إلى الجيميل وكلمة السر الجديدة.', done:'تم تغيير كلمة السر، سجّل دخولك الآن',
-    newPost:'منشور جديد', publish:'نشر', whatsOnMind:'ماذا تفكر؟', cancel:'إلغاء', like:'إعجاب', comment:'تعليق', share:'مشاركة',
-    writeComment:'اكتب تعليقك...', delete:'حذف', confirmDelPost:'تبي تحذف هذا المنشور؟', confirmDelMsg:'تبي تحذف هذه الرسالة؟',
-    reqs:'طلبات الصداقة', outgoing:'طلبات أرسلتها', suggest:'اقتراحات الصداقة', myFriends:'أصدقائي', accept:'قبول', reject:'رفض',
-    cancelReq:'إلغاء الطلب', remove:'إزالة', add:'إضافة', msgBtn:'مراسلة', noReq:'لا توجد طلبات', noSug:'لا توجد اقتراحات الآن',
-    noFriends:'ما عندك أصدقاء بعد', mutual:'أصدقاء مشتركون', chats:'المحادثات', noChats:'لا توجد محادثات بعد',
-    typeMsg:'اكتب رسالة...', call:'مكالمة فيديو', incoming:'مكالمة واردة من', logout:'تسجيل الخروج', bioLabel:'نبذة عنك',
-    saveProfile:'حفظ', posts:'منشورات', likesGot:'إعجابات', friendsLbl:'أصدقاء', online:'متصل', offline:'غير متصل',
-    adminPanel:'لوحة الإدارة', makeAdmin:'جعله مدير', removeAdmin:'إزالة الإدارة', confirmDel:'تبي تحذف هذا الحساب نهائياً مع كل بياناته؟',
-    created:'تاريخ الإنشاء', lastLogin:'آخر دخول', lang:'English', theme:'☀ / ☾',
-    e_bad_username:'اسم المستخدم: حروف إنجليزية وأرقام و_ فقط (3 إلى 20)', e_bad_gmail:'لازم يكون بريد Gmail صحيح (...@gmail.com)',
-    e_weak_password:'كلمة السر لازم تكون 8 أحرف على الأقل', e_bad_name:'اكتب اسمك', e_username_taken:'اسم المستخدم أو الجيميل مستخدم سابقاً',
-    e_email_taken:'هذا الجيميل مسجل بالفعل', e_bad_code:'الرمز غير صحيح', e_code_expired:'انتهت صلاحية الرمز، اطلب رمزاً جديداً',
-    e_wrong_login:'البيانات غير صحيحة', e_mail_failed:'تعذر إرسال الرمز، تحقق من إعدادات البريد', e_forbidden:'ليس لديك صلاحية',
-    e_self:'لا يمكنك تنفيذ هذا على حسابك', e_bad_user:'مستخدم غير صالح', e_empty:'اكتب نصاً أو أرفق ملفاً', e_generic:'حدث خطأ، حاول مرة أخرى',
-    e_not_found:'غير موجود', e_login:'سجّل دخولك من جديد'
-  },
-  en: {
-    tagline:'Connect with friends through photos, files and private chats', feed:'Home', friends:'Friends', chat:'Messages', profile:'Profile',
-    setPw:'Set new password', tab_users:'Users', tab_reports:'Reports', tab_logs:'Activity log', tab_stats:'Stats', search:'Search by name or Gmail', suspend:'Suspend', unsuspend:'Reactivate', suspended:'Suspended', noUsers:'No users', noReports:'No open reports', noLogs:'No activity yet', reportedBy:'Reported by', reason:'Reason', dismiss:'Dismiss', report:'Report', reportReason:'Reason for report:', reportSent:'Report sent to admins', totalUsers:'users', totalMsgs:'messages', activeNow:'Online now', suspendedCount:'Suspended accounts', openReports:'Open reports', newUsersWeek:'New users, last 7 days', viewPosts:'Their posts', act_suspend:'suspended an account', act_unsuspend:'reactivated an account', act_delete_user:'deleted an account', act_role:'changed role of', act_password:'set password for', act_delete_post:'deleted a post', act_delete_post_reported:'deleted a reported post', act_dismiss_report:'dismissed a report', e_suspended:'This account is suspended', changePw:'Change password', curPw:'Current password', newPw2:'New password', pwSaved:'Password changed', adminKeyPrompt:'Enter admin panel key', e_wrong_old:'Current password is wrong', e_bad_admin_key:'Wrong admin key', e_admin_disabled:'Admin panel disabled (set ADMIN_KEY)', newPwPrompt:'New password for user {u} (8+ characters):', pwChanged:'Password changed and user signed out', login:'Log in', signUp:'Create account', toRegister:"No account? Sign up with Gmail", forgot:'Forgot password?', loginId:'Username or Gmail',
-    password:'Password', username:'Username', name:'Name', email:'Email (Gmail)', code:'6-digit code',
-    newPw:'New password (8+ characters)', sendCode:'Send code', verifyBtn:'Verify account', resetBtn:'Reset password',
-    haveAccount:'I already have an account', toLogin:'Back to log in',
-    verifyHint:'We sent a code to your Gmail. Enter it to activate your account.', forgotHint:'Enter your Gmail and we will send a reset code.',
-    resetHint:'Enter the code sent to your Gmail and a new password.', done:'Password changed, please log in',
-    newPost:'New post', publish:'Post', whatsOnMind:"What's on your mind?", cancel:'Cancel', like:'Like', comment:'Comment', share:'Share',
-    writeComment:'Write a comment...', delete:'Delete', confirmDelPost:'Delete this post?', confirmDelMsg:'Delete this message?',
-    reqs:'Friend requests', outgoing:'Sent requests', suggest:'Friend suggestions', myFriends:'My friends', accept:'Accept', reject:'Decline',
-    cancelReq:'Cancel request', remove:'Remove', add:'Add', msgBtn:'Message', noReq:'No requests', noSug:'No suggestions right now',
-    noFriends:'No friends yet', mutual:'mutual friends', chats:'Chats', noChats:'No conversations yet',
-    typeMsg:'Type a message...', call:'Video call', incoming:'Incoming call from', logout:'Log out', bioLabel:'About you',
-    saveProfile:'Save', posts:'Posts', likesGot:'Likes', friendsLbl:'Friends', online:'Online', offline:'Offline',
-    adminPanel:'Admin panel', makeAdmin:'Make admin', removeAdmin:'Remove admin', confirmDel:'Permanently delete this account and all its data?',
-    created:'Created', lastLogin:'Last login', lang:'عربي', theme:'☀ / ☾',
-    e_bad_username:'Username: letters, numbers and _ only (3 to 20)', e_bad_gmail:'Must be a valid Gmail address (...@gmail.com)',
-    e_weak_password:'Password must be at least 8 characters', e_bad_name:'Enter your name', e_username_taken:'Username or email already used',
-    e_email_taken:'This Gmail is already registered', e_bad_code:'Wrong code', e_code_expired:'Code expired, request a new one',
-    e_wrong_login:'Wrong credentials', e_mail_failed:'Could not send the code, check mail settings', e_forbidden:'Not allowed',
-    e_self:"You can't do that to your own account", e_bad_user:'Invalid user', e_empty:'Write text or attach a file', e_generic:'Something went wrong',
-    e_not_found:'Not found', e_login:'Please log in again'
-  }
+ar:{tagline:'تواصل مع أصدقائك بالصور والملفات والمحادثات الخاصة',feed:'الرئيسية',friends:'الأصدقاء',chat:'الرسائل',profile:'حسابي',
+login:'دخول',signUp:'إنشاء الحساب',toRegister:'ليس لديك حساب؟ سجّل بالجيميل',haveAccount:'عندي حساب بالفعل',loginId:'اسم المستخدم أو الجيميل',password:'كلمة السر',username:'اسم المستخدم',name:'الاسم',
+newPost:'منشور جديد',whatsOnMind:'ماذا تفكر؟',publish:'نشر',cancel:'إلغاء',like:'إعجاب',comment:'تعليق',share:'مشاركة',writeComment:'اكتب تعليقك...',delete:'حذف',deletePost:'حذف المنشور',noPosts:'لا توجد منشورات بعد',
+confirmDelPost:'تبي تحذف هذا المنشور؟',confirmDelMsg:'تبي تحذف هذه الرسالة؟',reportReason:'سبب البلاغ:',reportSent:'تم إرسال البلاغ للإدارة',reportedBy:'بلاغ من',reason:'السبب',dismiss:'تجاهل',
+tabIn:'الواردة',tabOut:'المرسلة',tabSug:'اقتراحات',tabFr:'أصدقائي',accept:'قبول',reject:'رفض',cancelReq:'إلغاء الطلب',remove:'إزالة',add:'إضافة',msgBtn:'مراسلة',
+noReq:'لا توجد طلبات',noSug:'لا توجد اقتراحات الآن',noFriends:'ما عندك أصدقاء بعد',mutual:'أصدقاء مشتركون',noChats:'لا توجد محادثات بعد',typeMsg:'اكتب رسالة...',
+call:'مكالمة فيديو',incoming:'مكالمة واردة من',mute:'كتم',unmute:'تشغيل الصوت',camOff:'إيقاف الكاميرا',camOn:'تشغيل الكاميرا',
+bioLabel:'نبذة عنك',saveProfile:'حفظ',posts:'منشورات',likesGot:'إعجابات',friendsLbl:'أصدقاء',online:'متصل',offline:'غير متصل',adminPanel:'لوحة الإدارة',
+settings:'الإعدادات',preferences:'التفضيلات',language:'اللغة',theme:'الوضع الليلي',security:'الأمان',changePw:'تغيير كلمة السر',curPw:'كلمة السر الحالية',newPw2:'كلمة السر الجديدة',pwSaved:'تم تغيير كلمة السر',
+account:'الحساب',switchAcc:'تسجيل الدخول بحساب آخر',logout:'تسجيل الخروج',confirmLogout:'تبي تسجل خروجك؟',arName:'العربية',enName:'English',
+tab_users:'المستخدمون',tab_reports:'البلاغات',tab_logs:'سجل النشاط',tab_stats:'الإحصائيات',search:'بحث بالاسم أو الجيميل',suspend:'تعطيل مؤقت',unsuspend:'تفعيل الحساب',suspended:'معطّل',
+noUsers:'لا يوجد مستخدمون',noReports:'لا توجد بلاغات مفتوحة',noLogs:'لا يوجد نشاط بعد',viewPosts:'منشوراته',setPw:'تعيين كلمة سر جديدة',makeAdmin:'جعله مدير',removeAdmin:'إزالة الإدارة',
+confirmDel:'تبي تحذف هذا الحساب نهائياً مع كل بياناته؟',newPwPrompt:'كلمة السر الجديدة للمستخدم {u} (8 أحرف على الأقل):',pwChanged:'تم تغيير كلمة السر، وتم تسجيل خروج المستخدم',
+adminKeyPrompt:'أدخل مفتاح لوحة الإدارة',totalUsers:'مستخدم',totalMsgs:'رسالة',activeNow:'متصل الآن',suspendedCount:'حسابات معطّلة',openReports:'بلاغات مفتوحة',newUsersWeek:'مستخدمون جدد آخر 7 أيام',
+created:'تاريخ الإنشاء',lastLogin:'آخر دخول',
+act_suspend:'عطّل حساباً',act_unsuspend:'فعّل حساباً',act_delete_user:'حذف حساباً',act_role:'غيّر صلاحية حساب',act_password:'عيّن كلمة سر لحساب',act_delete_post:'حذف منشوراً',act_delete_post_reported:'حذف منشوراً مبلّغاً عنه',act_dismiss_report:'تجاهل بلاغاً',
+e_bad_username:'اسم المستخدم: حروف إنجليزية وأرقام و_ فقط (3 إلى 20)',e_bad_gmail:'لازم يكون بريد Gmail صحيح (...@gmail.com)',e_weak_password:'كلمة السر لازم تكون 8 أحرف على الأقل',
+e_bad_name:'اكتب اسمك',e_username_taken:'اسم المستخدم أو الجيميل مستخدم سابقاً',e_wrong_login:'البيانات غير صحيحة',e_forbidden:'ليس لديك صلاحية',e_self:'لا يمكنك تنفيذ هذا على حسابك',
+e_bad_user:'مستخدم غير صالح',e_empty:'اكتب نصاً أو أرفق ملفاً',e_generic:'حدث خطأ، حاول مرة أخرى',e_not_found:'غير موجود',e_login:'سجّل دخولك من جديد',
+e_suspended:'هذا الحساب معطّل',e_wrong_old:'كلمة السر الحالية غير صحيحة',e_bad_admin_key:'مفتاح الإدارة غير صحيح',e_admin_disabled:'لوحة الإدارة غير مفعّلة (أضف ADMIN_KEY)'},
+en:{tagline:'Connect with friends through photos, files and private chats',feed:'Home',friends:'Friends',chat:'Messages',profile:'Profile',
+login:'Log in',signUp:'Create account',toRegister:'No account? Sign up with Gmail',haveAccount:'I already have an account',loginId:'Username or Gmail',password:'Password',username:'Username',name:'Name',
+newPost:'New post',whatsOnMind:"What's on your mind?",publish:'Post',cancel:'Cancel',like:'Like',comment:'Comment',share:'Share',writeComment:'Write a comment...',delete:'Delete',deletePost:'Delete post',noPosts:'No posts yet',
+confirmDelPost:'Delete this post?',confirmDelMsg:'Delete this message?',reportReason:'Reason for report:',reportSent:'Report sent to admins',reportedBy:'Reported by',reason:'Reason',dismiss:'Dismiss',
+tabIn:'Incoming',tabOut:'Sent',tabSug:'Suggestions',tabFr:'Friends',accept:'Accept',reject:'Decline',cancelReq:'Cancel request',remove:'Remove',add:'Add',msgBtn:'Message',
+noReq:'No requests',noSug:'No suggestions right now',noFriends:'No friends yet',mutual:'mutual friends',noChats:'No conversations yet',typeMsg:'Type a message...',
+call:'Video call',incoming:'Incoming call from',mute:'Mute',unmute:'Unmute',camOff:'Camera off',camOn:'Camera on',
+bioLabel:'About you',saveProfile:'Save',posts:'Posts',likesGot:'Likes',friendsLbl:'Friends',online:'Online',offline:'Offline',adminPanel:'Admin panel',
+settings:'Settings',preferences:'Preferences',language:'Language',theme:'Dark mode',security:'Security',changePw:'Change password',curPw:'Current password',newPw2:'New password',pwSaved:'Password changed',
+account:'Account',switchAcc:'Log in to another account',logout:'Log out',confirmLogout:'Log out of this account?',arName:'العربية',enName:'English',
+tab_users:'Users',tab_reports:'Reports',tab_logs:'Activity log',tab_stats:'Stats',search:'Search by name or Gmail',suspend:'Suspend',unsuspend:'Reactivate',suspended:'Suspended',
+noUsers:'No users',noReports:'No open reports',noLogs:'No activity yet',viewPosts:'Their posts',setPw:'Set new password',makeAdmin:'Make admin',removeAdmin:'Remove admin',
+confirmDel:'Permanently delete this account and all its data?',newPwPrompt:'New password for user {u} (8+ characters):',pwChanged:'Password changed and user signed out',
+adminKeyPrompt:'Enter admin panel key',totalUsers:'users',totalMsgs:'messages',activeNow:'Online now',suspendedCount:'Suspended accounts',openReports:'Open reports',newUsersWeek:'New users, last 7 days',
+created:'Created',lastLogin:'Last login',
+act_suspend:'suspended an account',act_unsuspend:'reactivated an account',act_delete_user:'deleted an account',act_role:'changed role of',act_password:'set password for',act_delete_post:'deleted a post',act_delete_post_reported:'deleted a reported post',act_dismiss_report:'dismissed a report',
+e_bad_username:'Username: letters, numbers and _ only (3 to 20)',e_bad_gmail:'Must be a valid Gmail address (...@gmail.com)',e_weak_password:'Password must be at least 8 characters',
+e_bad_name:'Enter your name',e_username_taken:'Username or email already used',e_wrong_login:'Wrong credentials',e_forbidden:'Not allowed',e_self:"You can't do that to your own account",
+e_bad_user:'Invalid user',e_empty:'Write text or attach a file',e_generic:'Something went wrong',e_not_found:'Not found',e_login:'Please log in again',
+e_suspended:'This account is suspended',e_wrong_old:'Current password is wrong',e_bad_admin_key:'Wrong admin key',e_admin_disabled:'Admin panel disabled (set ADMIN_KEY)'}
 };
 
+// ===== أيقونات بأسلوب SF Symbols / iOS 26 =====
+const P = {
+  home:'<path d="M3.5 10.6 12 3.5l8.5 7.1V20a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-6v6H5A1.5 1.5 0 0 1 3.5 20z"/>',
+  friends:'<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20.5c.5-3.6 3.3-5.8 6.5-5.8s6 2.2 6.5 5.8"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.9c1.9.7 3.1 2.6 3.5 5.6"/>',
+  chat:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H9l-5 4v-4.5A2.5 2.5 0 0 1 4 14.5z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6.2 8-6.2s7.2 2.2 8 6.2"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  chev:'<path d="M9 5l7 7-7 7"/>',
+  send:'<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
+  video:'<rect x="2.5" y="6.5" width="13" height="11" rx="3"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+  end:'<path d="M2.5 13.5c5.5-5 13.5-5 19 0l-2.7 2.9-3.3-1.6v-2.6c-2-.6-4-.6-6 0v2.6l-3.3 1.6z"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+  moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
+  logout:'<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3M16 17l5-5-5-5M21 12H9"/>',
+  heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  comment:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H9l-5 4v-4.5A2.5 2.5 0 0 1 4 14.5z"/>',
+  share:'<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V13"/>',
+  trash:'<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
+  flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  userPlus:'<circle cx="10" cy="8" r="4"/><path d="M2.5 20c.6-3.5 3.3-5.5 7.5-5.5s6.9 2 7.5 5.5M19 8v6M16 11h6"/>',
+  userMinus:'<circle cx="10" cy="8" r="4"/><path d="M2.5 20c.6-3.5 3.3-5.5 7.5-5.5s6.9 2 7.5 5.5M16 11h6"/>',
+  mute:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M3.5 3.5l17 17"/>',
+};
+const ic = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
+const hydrate = (root = document) => root.querySelectorAll('[data-ic]').forEach(el => { el.innerHTML = ic(el.dataset.ic); });
+
+// ===== أدوات =====
 let lang = localStorage.getItem('lang') || 'ar';
-const t = k => (I18N[lang] && I18N[lang][k]) || k;
-const errMsg = code => t('e_' + code) === 'e_' + code ? t('e_generic') : t('e_' + code);
+const t = k => (I18N[lang] && I18N[lang][k]) || I18N.ar[k] || k;
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = d => d ? new Date(d).toLocaleString(lang === 'ar' ? 'ar' : 'en') : '-';
+const errMsg = c => I18N[lang]['e_' + c] ? t('e_' + c) : t('e_generic');
+const isLight = () => document.documentElement.classList.contains('light');
 
 let token = localStorage.getItem('token') || '';
-let me = null, socket = null, view = 'feed', chatWith = null;
-let posts = [], users = [], online = new Set(), CHATS = [], SUG = [], ADM = [];
-let F = { friends: [], incoming: [], outgoing: [] };
+let me = null, socket = null, view = 'feed', chatWith = null, fTab = 'in';
+let posts = [], users = [], online = new Set(), CHATS = [], SUG = [], ADM = [], STATS = {}, LOGS = [], REPORTS = [];
+let F = { friends: [], incoming: [], outgoing: [] }, adminTab = 'users', adminKey = '';
 let pc = null, localStream = null, callPeer = null, pendingOffer = null, pendingIce = [];
-let pendingEmail = '';
-let adminKey = ''; // تبقى في الذاكرة فقط، وتختفي عند إعادة تحميل الصفحة
 const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
 if (localStorage.getItem('light') === '1') document.documentElement.classList.add('light');
@@ -78,35 +102,37 @@ async function api(url, opts = {}) {
   if (!r.ok) throw new Error(data.error || 'generic');
   return data;
 }
-async function run(fn) {
-  try { await fn(); } catch (e) { alert(errMsg(e.message)); }
-}
+async function run(fn) { try { await fn(); } catch (e) { alert(errMsg(e.message)); } }
 
+// ===== اللغة والوضع =====
 function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
   document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
-  $('lang').textContent = t('lang');
   renderView();
+  if ($('settings').classList.contains('open')) renderSettings();
 }
-$('lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; localStorage.setItem('lang', lang); applyLang(); };
-$('theme').onclick = () => {
+function toggleLang() { lang = lang === 'ar' ? 'en' : 'ar'; localStorage.setItem('lang', lang); applyLang(); }
+function toggleTheme() {
   const light = document.documentElement.classList.toggle('light');
   localStorage.setItem('light', light ? '1' : '0');
-};
-
-// ===== شاشة الدخول والتسجيل =====
-function showAuth(f) {
-  ['f-login', 'f-register'].forEach(id => $(id).classList.toggle('hidden', id !== f));
+  renderSettings();
 }
+
+// ===== الطبقات (الدردشة والإعدادات) =====
+function openLayer(id) { $(id).classList.add('open'); document.body.classList.add('layer-open'); }
+function closeLayer(id) {
+  $(id).classList.remove('open');
+  if (!document.querySelector('.layer.open')) document.body.classList.remove('layer-open');
+}
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeLayer(b.dataset.close));
+
+// ===== شاشة الدخول =====
+function showAuth(f) { ['f-login', 'f-register'].forEach(id => $(id).classList.toggle('hidden', id !== f)); }
 $('go-register').onclick = () => showAuth('f-register');
 $('go-login').onclick = () => showAuth('f-login');
-
-function enter(tok, user) {
-  token = tok; localStorage.setItem('token', tok);
-  me = user; startApp();
-}
+function enter(tok, user) { token = tok; localStorage.setItem('token', tok); me = user; startApp(); }
 $('btn-login').onclick = () => run(async () => {
   const r = await api('/api/login', { method: 'POST', body: { login: $('l-id').value, password: $('l-pw').value } });
   enter(r.token, r.user);
@@ -117,41 +143,30 @@ $('btn-register').onclick = () => run(async () => {
     email: $('r-email').value.trim().toLowerCase(), password: $('r-pw').value } });
   enter(r.token, r.user);
 });
-window.logout = async () => {
-  await api('/api/logout', { method: 'POST' }).catch(() => {});
-  localStorage.removeItem('token');
-  location.reload();
+window.logout = () => {
+  if (!confirm(t('confirmLogout'))) return;
+  api('/api/logout', { method: 'POST' }).catch(() => {}).finally(() => {
+    localStorage.removeItem('token'); location.reload();
+  });
 };
 
 // ===== تحميل البيانات =====
-async function loadUsers() { users = await api('/api/users'); }
-async function loadPosts() { posts = await api('/api/posts'); }
-async function loadFriends() { F = await api('/api/friends'); SUG = await api('/api/suggestions'); }
-async function loadChats() { CHATS = await api('/api/chats'); }
-let adminTab = 'users', STATS = {}, LOGS = [], REPORTS = [];
+const loadUsers = async () => { users = await api('/api/users'); };
+const loadPosts = async () => { posts = await api('/api/posts'); };
+const loadFriends = async () => { F = await api('/api/friends'); SUG = await api('/api/suggestions'); };
+const loadChats = async () => { CHATS = await api('/api/chats'); };
 async function loadAdmin() {
-  try {
-    [ADM, STATS, LOGS, REPORTS] = await Promise.all([
-      api('/api/admin/users'), api('/api/admin/stats'), api('/api/admin/logs'), api('/api/admin/reports')
-    ]);
-  } catch (e) { adminKey = ''; ADM = []; alert(errMsg(e.message)); }
+  try { [ADM, STATS, LOGS, REPORTS] = await Promise.all([api('/api/admin/users'), api('/api/admin/stats'), api('/api/admin/logs'), api('/api/admin/reports')]); }
+  catch (e) { adminKey = ''; ADM = []; alert(errMsg(e.message)); }
 }
 
 async function startApp() {
   $('auth').classList.add('hidden');
   $('app').classList.remove('hidden');
   socket = io({ auth: { token } });
-  socket.on('presence', async list => {
-    online = new Set(list);
-    await loadUsers();
-    renderView();
-  });
+  socket.on('presence', async list => { online = new Set(list); await loadUsers(); renderView(); });
   socket.on('post:new', p => { posts.unshift(p); if (view === 'feed') renderFeed(); });
-  socket.on('post:update', p => {
-    const i = posts.findIndex(x => x.id === p.id);
-    if (i > -1) posts[i] = p; else posts.unshift(p);
-    if (view === 'feed') renderFeed();
-  });
+  socket.on('post:update', p => { const i = posts.findIndex(x => x.id === p.id); if (i > -1) posts[i] = p; else posts.unshift(p); if (view === 'feed') renderFeed(); });
   socket.on('post:delete', id => { posts = posts.filter(p => p.id !== id); if (view === 'feed') renderFeed(); });
   socket.on('msg', async m => {
     if (chatWith && (m.from === chatWith || m.to === chatWith)) appendMsg(m);
@@ -164,10 +179,7 @@ async function startApp() {
     await pc.setRemoteDescription(d.answer);
     pendingIce.splice(0).forEach(c => pc.addIceCandidate(c).catch(() => {}));
   });
-  socket.on('call:ice', d => {
-    if (pc && pc.remoteDescription) pc.addIceCandidate(d.candidate).catch(() => {});
-    else pendingIce.push(d.candidate);
-  });
+  socket.on('call:ice', d => { if (pc && pc.remoteDescription) pc.addIceCandidate(d.candidate).catch(() => {}); else pendingIce.push(d.candidate); });
   socket.on('call:end', endCall);
 
   await Promise.all([loadUsers(), loadPosts(), loadFriends(), loadChats()]);
@@ -176,32 +188,38 @@ async function startApp() {
 }
 
 // ===== التنقل =====
-function renderView() {
-  if (!me) return;
-  if (view === 'feed') renderFeed();
-  if (view === 'friends') renderFriends();
-  if (view === 'chat') { chatWith ? null : renderChats(); }
-  if (view === 'profile') renderProfile();
-  if (view === 'admin') renderAdmin();
-  $('title').textContent = t(view === 'admin' ? 'adminPanel' : view === 'friends' ? 'friends' : view === 'chat' ? 'chat' : view === 'profile' ? 'profile' : 'feed');
-}
 async function showView(v) {
-  if (v === 'admin' && !adminKey) {
-    adminKey = prompt(t('adminKeyPrompt')) || '';
-    if (!adminKey) return;
-  }
+  if (v === 'admin' && !adminKey) { adminKey = prompt(t('adminKeyPrompt')) || ''; if (!adminKey) return; }
   view = v;
-  ['feed', 'friends', 'chat', 'profile', 'admin'].forEach(x => $('view-' + x).classList.toggle('hidden', x !== v));
-  document.querySelectorAll('.bottom [data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'view-' + v));
+  const order = ['feed', 'friends', 'chat', 'profile'];
+  const idx = order.indexOf(v);
+  document.querySelectorAll('.tabs [data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  const ind = $('ind');
+  ind.style.opacity = idx > -1 ? 1 : 0;
+  if (idx > -1) ind.style.insetInlineStart = `calc(6px + ${idx} * (100% - 12px) / 4)`;
   if (v === 'feed') await loadPosts();
-  if (v === 'friends') await loadFriends();
-  if (v === 'chat') { await loadChats(); if (!chatWith) { $('chat-list').classList.remove('hidden'); } }
-  if (v === 'profile') await loadFriends();
+  if (v === 'friends' || v === 'profile') await loadFriends();
+  if (v === 'chat') await loadChats();
   if (v === 'admin') await loadAdmin();
   renderView();
 }
 window.showView = showView;
-document.querySelectorAll('.bottom [data-view]').forEach(b => b.onclick = () => showView(b.dataset.view));
+document.querySelectorAll('.tabs [data-view]').forEach(b => b.onclick = () => showView(b.dataset.view));
+
+function renderView() {
+  if (!me) return;
+  const titles = { feed: 'feed', friends: 'friends', chat: 'chat', profile: 'profile', admin: 'adminPanel' };
+  $('title').textContent = t(titles[view]);
+  $('top-actions').innerHTML = view === 'profile'
+    ? `<button class="icon-btn glass-btn" onclick="openSettings()" aria-label="settings">${ic('gear')}</button>` : '';
+  if (view === 'feed') renderFeed();
+  if (view === 'friends') renderFriends();
+  if (view === 'chat' && !chatWith) renderChats();
+  if (view === 'profile') renderProfile();
+  if (view === 'admin') renderAdmin();
+  hydrate($('view-' + view));
+}
 
 // ===== المنشورات =====
 function fileHTML(f) {
@@ -212,23 +230,24 @@ function fileHTML(f) {
 function renderFeed() {
   $('feed').innerHTML = posts.length ? posts.map(p => {
     const canDel = p.author === me.username || me.role === 'admin';
+    const liked = p.likes.includes(me.username);
     return `<article class="card">
       <div class="post-head">
         <div class="avatar">${esc((p.name || '?')[0])}</div>
-        <div style="flex:1"><b>${esc(p.name)}</b><small>@${esc(p.author)}</small></div>
-        ${canDel ? `<button class="chip" onclick="delPost(${p.id})">🗑</button>` : ''}
-        ${p.author !== me.username ? `<button class="chip" onclick="reportPost(${p.id})">🚩</button>` : ''}
+        <div style="flex:1;min-width:0"><b>${esc(p.name)}</b><small>@${esc(p.author)}</small></div>
+        ${canDel ? `<button class="icon-btn glass-btn" onclick="delPost(${p.id})" aria-label="delete">${ic('trash')}</button>` : ''}
+        ${p.author !== me.username ? `<button class="icon-btn glass-btn" onclick="reportPost(${p.id})" aria-label="report">${ic('flag')}</button>` : ''}
       </div>
       ${p.text ? `<p>${esc(p.text)}</p>` : ''}
       ${p.files.map(fileHTML).join('')}
       <div class="actions">
-        <button class="${p.likes.includes(me.username) ? 'liked' : ''}" onclick="likePost(${p.id})">♥ ${p.likes.length} ${t('like')}</button>
-        <button onclick="commentPost(${p.id})">💬 ${p.comments.length} ${t('comment')}</button>
-        <button onclick="sharePost(${p.id})">↗ ${p.shares} ${t('share')}</button>
+        <button class="${liked ? 'liked' : ''}" onclick="likePost(${p.id})">${ic('heart')}<span>${p.likes.length} ${t('like')}</span></button>
+        <button onclick="commentPost(${p.id})">${ic('comment')}<span>${p.comments.length} ${t('comment')}</span></button>
+        <button onclick="sharePost(${p.id})">${ic('share')}<span>${p.shares} ${t('share')}</span></button>
       </div>
       ${p.comments.slice(-3).map(c => `<div class="cmt"><b>${esc(c.name)}</b> ${esc(c.text)}</div>`).join('')}
     </article>`;
-  }).join('') : `<p class="empty">${t('noPosts') || ''}</p>`;
+  }).join('') : `<p class="empty">${t('noPosts')}</p>`;
 }
 window.likePost = id => run(() => api(`/api/posts/${id}/like`, { method: 'POST' }));
 window.commentPost = id => run(async () => {
@@ -246,7 +265,6 @@ window.delPost = id => run(async () => {
   if (!confirm(t('confirmDelPost'))) return;
   await api(`/api/posts/${id}`, { method: 'DELETE' });
 });
-
 $('fab').onclick = () => $('modal').classList.remove('hidden');
 $('cancel-post').onclick = () => $('modal').classList.add('hidden');
 $('publish').onclick = () => run(async () => {
@@ -258,64 +276,57 @@ $('publish').onclick = () => run(async () => {
   $('modal').classList.add('hidden');
 });
 
-// ===== الأصدقاء =====
-function person(p, actions = '') {
-  return `<div class="row" style="cursor:default">
-    <div class="avatar">${esc((p.name || '?')[0])}</div>
-    <div style="flex:1;min-width:0"><b>${esc(p.name)}</b>
-      <small>@${esc(p.username)}${p.mutual != null ? ` · ${p.mutual} ${t('mutual')}` : ''}</small></div>
-    <div class="row-actions">${actions}</div></div>`;
-}
+// ===== الأصدقاء: تبويبات منفصلة =====
+const person = (p, actions = '') => `<div class="row" style="cursor:default">
+  <div class="avatar">${esc((p.name || '?')[0])}</div>
+  <div style="flex:1;min-width:0"><b>${esc(p.name)}</b>
+    <small>@${esc(p.username)}${p.mutual != null ? ` · ${p.mutual} ${t('mutual')}` : ''}</small></div>
+  <div class="row-actions">${actions}</div></div>`;
 const chipBtn = (cls, label, onclick) => `<button class="chip ${cls}" onclick="${onclick}">${label}</button>`;
 function renderFriends() {
-  const u = esc;
-  const sec = (title, html) => `<div class="h-sec">${title}</div>${html}`;
-  const none = k => `<p class="small-empty">${t(k)}</p>`;
-  $('friends-body').innerHTML =
-    sec(t('reqs'), F.incoming.map(p => person(p,
-        chipBtn('gold', t('accept'), `fr('accept','${u(p.username)}')`) +
-        chipBtn('', t('reject'), `fr('reject','${u(p.username)}')`))).join('') || none('noReq')) +
-    sec(t('outgoing'), F.outgoing.map(p => person(p,
-        chipBtn('', t('cancelReq'), `fr('cancel','${u(p.username)}')`))).join('') || none('noReq')) +
-    sec(t('suggest'), SUG.map(p => person(p,
-        chipBtn('gold', t('add'), `fr('request','${u(p.username)}')`))).join('') || none('noSug')) +
-    sec(t('myFriends'), F.friends.map(p => person(p,
-        chipBtn('', t('msgBtn'), `openChatWith('${u(p.username)}')`) +
-        chipBtn('', t('remove'), `fr('remove','${u(p.username)}')`))).join('') || none('noFriends'));
+  const tabs = [['in', 'tabIn', F.incoming.length], ['out', 'tabOut', F.outgoing.length], ['sug', 'tabSug', SUG.length], ['fr', 'tabFr', F.friends.length]];
+  $('seg').innerHTML = tabs.map(([k, l, n]) =>
+    `<button class="${fTab === k ? 'on' : ''}" onclick="setFTab('${k}')">${t(l)}${n ? `<em>${n}</em>` : ''}</button>`).join('');
+  const panes = {
+    in: [F.incoming, p => person(p, chipBtn('ok', t('accept'), `fr('accept','${esc(p.username)}')`) + chipBtn('', t('reject'), `fr('reject','${esc(p.username)}')`)), 'noReq'],
+    out: [F.outgoing, p => person(p, chipBtn('', t('cancelReq'), `fr('cancel','${esc(p.username)}')`)), 'noReq'],
+    sug: [SUG, p => person(p, chipBtn('ok', t('add'), `fr('request','${esc(p.username)}')`)), 'noSug'],
+    fr: [F.friends, p => person(p, chipBtn('', t('msgBtn'), `openChatWith('${esc(p.username)}')`) + chipBtn('', t('remove'), `fr('remove','${esc(p.username)}')`)), 'noFriends'],
+  };
+  const [list, render, empty] = panes[fTab];
+  $('friends-body').innerHTML = `<div class="pane">${list.map(render).join('') || `<p class="small-empty">${t(empty)}</p>`}</div>`;
 }
+window.setFTab = k => { fTab = k; renderFriends(); };
 window.fr = (action, user) => run(async () => {
   await api(`/api/friends/${action}`, { method: 'POST', body: { user } });
   await loadFriends();
   renderFriends();
 });
 
-// ===== المحادثات الخاصة =====
+// ===== المحادثات =====
 function renderChats() {
   $('chat-list').innerHTML = CHATS.map(c => `
     <div class="row" onclick="openChat('${esc(c.user.username)}')">
       <div class="avatar">${esc((c.user.name || '?')[0])}</div>
-      <div style="flex:1;min-width:0"><b>${esc(c.user.name)}</b>
-        <small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.last)}</small></div>
+      <div style="flex:1;min-width:0"><b>${esc(c.user.name)}</b><small>${esc(c.last)}</small></div>
       <span class="dot ${c.user.online ? 'on' : ''}"></span>
     </div>`).join('') || `<p class="empty">${t('noChats')}</p>`;
 }
 window.openChatWith = async u => { await showView('chat'); await openChat(u); };
 window.openChat = async u => {
   chatWith = u;
-  const name = (CHATS.find(c => c.user.username === u)?.user.name)
-    || (users.find(x => x.username === u)?.name) || u;
+  const name = (CHATS.find(c => c.user.username === u)?.user.name) || (users.find(x => x.username === u)?.name) || u;
   $('chat-with').textContent = name;
-  $('chat-list').classList.add('hidden');
-  $('chatbox').classList.remove('hidden');
-  const msgs = await api(`/api/messages?with=${encodeURIComponent(u)}`);
+  $('chat-av').textContent = (name || '?')[0];
   $('messages').innerHTML = '';
+  openLayer('chatbox');
+  const msgs = await api(`/api/messages?with=${encodeURIComponent(u)}`);
   msgs.forEach(appendMsg);
 };
 $('back-chat').onclick = () => {
   chatWith = null;
-  $('chatbox').classList.add('hidden');
-  $('chat-list').classList.remove('hidden');
-  renderChats();
+  closeLayer('chatbox');
+  setTimeout(() => { if (view === 'chat') renderChats(); }, 300);
 };
 function appendMsg(m) {
   const d = document.createElement('div');
@@ -324,12 +335,10 @@ function appendMsg(m) {
   d.textContent = m.text;
   if (m.from === me.username) {
     d.title = t('delete');
-    d.onclick = () => {
-      if (confirm(t('confirmDelMsg'))) api(`/api/messages/${m.id}`, { method: 'DELETE' }).catch(() => {});
-    };
+    d.onclick = () => { if (confirm(t('confirmDelMsg'))) api(`/api/messages/${m.id}`, { method: 'DELETE' }).catch(() => {}); };
   }
   $('messages').appendChild(d);
-  $('messages').scrollTop = 1e9;
+  $('messages').scrollTo({ top: 1e9, behavior: 'smooth' });
 }
 $('msg-form').onsubmit = e => {
   e.preventDefault();
@@ -347,7 +356,7 @@ function renderProfile() {
     <div class="card" style="text-align:center">
       <div class="avatar" style="width:90px;height:90px;margin:0 auto 12px;font-size:36px">${esc((me.name || '?')[0])}</div>
       <h3>${esc(me.name)} ${me.role === 'admin' ? '<span class="role">Admin</span>' : ''}</h3>
-      <small style="color:var(--muted)">@${esc(me.username)}</small>
+      <small class="muted">@${esc(me.username)}</small>
       <div class="info">${esc(me.email)}</div>
       <div class="stats" style="margin-top:18px">
         <div><b>${mine.length}</b>${t('posts')}</div>
@@ -360,58 +369,82 @@ function renderProfile() {
       <textarea id="p-bio" rows="3" placeholder="${t('bioLabel')}">${esc(me.bio || '')}</textarea>
       <button class="btn-grad" onclick="saveProfile()">${t('saveProfile')}</button>
     </div>
-    ${me.role === 'admin' ? `<div class="card"><button class="btn-grad" onclick="showView('admin')">${t('adminPanel')}</button></div>` : ''}
-    <div class="card">
-      <h4 style="margin-bottom:10px">${t('changePw')}</h4>
-      <input id="c-old" type="password" placeholder="${t('curPw')}">
-      <input id="c-new" type="password" placeholder="${t('newPw2')}">
-      <button class="btn-grad" onclick="changePw()">${t('saveProfile')}</button>
-    </div>
-    <div class="card"><button class="btn-gold" onclick="logout()">${t('logout')}</button></div>`;
+    ${me.role === 'admin' ? `<div class="card"><button class="btn-grad" onclick="showView('admin')">${t('adminPanel')}</button></div>` : ''}`;
 }
+window.saveProfile = () => run(async () => {
+  me = await api('/api/me', { method: 'PUT', body: { name: $('p-name').value, bio: $('p-bio').value } });
+  renderProfile();
+});
+
+// ===== الإعدادات =====
+function openSettings() { renderSettings(); openLayer('settings'); }
+window.openSettings = openSettings;
+function renderSettings() {
+  const body = $('settings-body');
+  const open = body.querySelector('.group.open') ? 'open' : '';
+  body.innerHTML = `
+    <div class="acc-box">
+      <div class="avatar" style="width:78px;height:78px;margin:0 auto;font-size:30px">${esc((me.name || '?')[0])}</div>
+      <h3>${esc(me.name)}</h3>
+      <small class="muted">@${esc(me.username)} · ${esc(me.email)}</small>
+    </div>
+    <h4 class="grp-title">${t('preferences')}</h4>
+    <div class="group glass">
+      <div class="set-row" onclick="toggleLang()"><span class="set-ic">${ic('globe')}</span><b>${t('language')}</b><em>${lang === 'ar' ? t('arName') : t('enName')}</em></div>
+      <div class="set-row" onclick="toggleTheme()"><span class="set-ic">${ic('moon')}</span><b>${t('theme')}</b><span class="switch ${isLight() ? '' : 'on'}"><i></i></span></div>
+    </div>
+    <h4 class="grp-title">${t('security')}</h4>
+    <div class="group glass ${open}">
+      <div class="set-row" onclick="this.parentNode.classList.toggle('open')"><span class="set-ic">${ic('lock')}</span><b>${t('changePw')}</b><span class="chev">${ic('chev')}</span></div>
+      <div class="pw-form">
+        <input id="c-old" type="password" placeholder="${t('curPw')}" autocomplete="current-password">
+        <input id="c-new" type="password" placeholder="${t('newPw2')}" autocomplete="new-password">
+        <button class="btn-grad" onclick="changePw()">${t('saveProfile')}</button>
+      </div>
+    </div>
+    <h4 class="grp-title">${t('account')}</h4>
+    <div class="group glass">
+      <div class="set-row" onclick="switchAccount()"><span class="set-ic">${ic('user')}</span><b>${t('switchAcc')}</b><span class="chev">${ic('chev')}</span></div>
+      <div class="set-row" onclick="logout()"><span class="set-ic red">${ic('logout')}</span><b style="color:#ff3b30">${t('logout')}</b></div>
+    </div>`;
+  hydrate(body);
+}
+window.toggleLang = toggleLang;
+window.toggleTheme = toggleTheme;
+window.switchAccount = () => logout();
 window.changePw = () => run(async () => {
   await api('/api/me/password', { method: 'POST', body: { old: $('c-old').value, password: $('c-new').value } });
   $('c-old').value = ''; $('c-new').value = '';
   alert(t('pwSaved'));
-});
-window.saveProfile = () => run(async () => {
-  me = await api('/api/me', { method: 'PUT', body: { name: $('p-name').value, bio: $('p-bio').value } });
-  renderProfile();
 });
 
 // ===== لوحة الإدارة =====
 function renderAdmin() {
   if (!me || me.role !== 'admin') return;
   const tabs = ['users', 'reports', 'logs', 'stats'].map(k =>
-    `<button class="chip ${adminTab === k ? 'gold' : ''}" onclick="setAdminTab('${k}')">${t('tab_' + k)}</button>`).join('');
-  const body = adminTab === 'users' ? usersHTML() : adminTab === 'reports' ? reportsHTML()
-    : adminTab === 'logs' ? logsHTML() : statsHTML();
-  $('admin-body').innerHTML = `<div class="row-actions" style="padding:0 16px 8px">${tabs}</div>${body}`;
+    `<button class="chip ${adminTab === k ? 'ok' : ''}" onclick="setAdminTab('${k}')">${t('tab_' + k)}</button>`).join('');
+  const body = { users: usersHTML, reports: reportsHTML, logs: logsHTML, stats: statsHTML }[adminTab]();
+  $('admin-body').innerHTML = `<div class="row-actions" style="padding:8px 14px;justify-content:flex-start">${tabs}</div>${body}`;
 }
 window.setAdminTab = k => { adminTab = k; renderAdmin(); };
-
 function usersHTML() {
-  return `<div style="padding:0 16px"><input id="admin-q" placeholder="${t('search')}"
-    oninput="$('admin-users').innerHTML = userCards(this.value)"></div>
+  return `<div style="padding:0 14px"><input id="admin-q" placeholder="${t('search')}" oninput="$('admin-users').innerHTML = userCards(this.value)"></div>
     <div id="admin-users">${userCards()}</div>`;
 }
 function userCards(q = '') {
   q = q.trim().toLowerCase();
-  const list = ADM.filter(u => !q || [u.username, u.name, u.email].some(x => String(x).toLowerCase().includes(q)));
-  return list.map(u => `
+  return ADM.filter(u => !q || [u.username, u.name, u.email].some(x => String(x).toLowerCase().includes(q))).map(u => `
     <div class="card">
       <div class="post-head">
         <div class="avatar">${esc((u.name || '?')[0])}</div>
-        <div style="flex:1;min-width:0"><b>${esc(u.name)}</b>
-          <span class="role">${esc(u.role)}</span> ${u.suspended ? `<span class="role" style="background:#ef4444">${t('suspended')}</span>` : ''}
-          <small>@${esc(u.username)}</small></div>
+        <div style="flex:1;min-width:0"><b>${esc(u.name)}</b> <span class="role">${esc(u.role)}</span>
+          ${u.suspended ? `<span class="role" style="background:#ff3b30">${t('suspended')}</span>` : ''}<small class="muted" style="display:block">@${esc(u.username)}</small></div>
       </div>
       <div class="info">📧 ${esc(u.email)}</div>
       <div class="info">📝 ${esc(u.bio || '-')}</div>
-      <div class="info">🗓 ${t('created')}: ${fmt(u.createdAt)}</div>
-      <div class="info">🔑 ${t('lastLogin')}: ${fmt(u.lastLogin)}</div>
+      <div class="info">🗓 ${t('created')}: ${fmt(u.createdAt)} · 🔑 ${t('lastLogin')}: ${fmt(u.lastLogin)}</div>
       <div class="info">📰 ${u.posts} ${t('posts')} · 👥 ${u.friends} · 💬 ${u.messages} · ${u.online ? t('online') : t('offline')}</div>
-      ${u.username === me.username ? '' : `<div class="row-actions" style="margin-top:10px">
+      ${u.username === me.username ? '' : `<div class="row-actions" style="margin-top:10px;justify-content:flex-start">
         <button class="chip" onclick="toggleSuspend('${esc(u.username)}', ${!u.suspended})">${u.suspended ? t('unsuspend') : t('suspend')}</button>
         <button class="chip" onclick="viewUserPosts('${esc(u.username)}')">${t('viewPosts')}</button>
         <button class="chip" onclick="setPassword('${esc(u.username)}')">${t('setPw')}</button>
@@ -424,8 +457,9 @@ window.viewUserPosts = u => run(async () => {
   const ps = await api(`/api/admin/users/${u}/posts`);
   $('up-' + u).innerHTML = ps.length ? ps.map(p => `
     <div class="cmt">${esc(p.text || '📎 ' + (p.files[0]?.name || ''))} <small>(${fmt(p.time)})</small>
-      <button class="chip" onclick="delAdminPost(${p.id},'${esc(u)}')">🗑</button></div>`).join('')
+      <button class="chip danger" onclick="delAdminPost(${p.id},'${esc(u)}')">${ic('trash')}</button></div>`).join('')
     : `<p class="small-empty">${t('noPosts')}</p>`;
+  hydrate($('up-' + u));
 });
 window.delAdminPost = (id, u) => run(async () => {
   if (!confirm(t('confirmDelPost'))) return;
@@ -433,11 +467,19 @@ window.delAdminPost = (id, u) => run(async () => {
   await loadPosts();
   window.viewUserPosts(u);
 });
-window.toggleSuspend = (u, on) => run(async () => {
-  await api(`/api/admin/users/${u}/suspend`, { method: 'POST', body: { on } });
-  await loadAdmin(); renderAdmin();
+window.toggleSuspend = (u, on) => run(async () => { await api(`/api/admin/users/${u}/suspend`, { method: 'POST', body: { on } }); await loadAdmin(); renderAdmin(); });
+window.setRole = (u, role) => run(async () => { await api(`/api/admin/users/${u}/role`, { method: 'POST', body: { role } }); await loadAdmin(); renderAdmin(); });
+window.setPassword = u => run(async () => {
+  const pw = prompt(t('newPwPrompt').replace('{u}', u));
+  if (pw === null) return;
+  await api(`/api/admin/users/${u}/password`, { method: 'POST', body: { password: pw } });
+  alert(t('pwChanged'));
 });
-
+window.delUser = u => run(async () => {
+  if (!confirm(t('confirmDel'))) return;
+  await api(`/api/admin/users/${u}`, { method: 'DELETE' });
+  await loadAdmin(); await loadUsers(); renderAdmin();
+});
 function reportsHTML() {
   if (!REPORTS.length) return `<p class="small-empty">${t('noReports')}</p>`;
   return REPORTS.map(r => `
@@ -445,7 +487,7 @@ function reportsHTML() {
       <div class="info">${t('reportedBy')}: @${esc(r.by)} · ${fmt(r.time)}</div>
       <div class="info">${t('reason')}: ${esc(r.reason || '-')}</div>
       <p>${r.post ? esc(r.post.text || '📎 ' + (r.post.files[0]?.name || '')) : '—'}</p>
-      <div class="row-actions">
+      <div class="row-actions" style="justify-content:flex-start">
         <button class="chip" onclick="resolveReport(${r.id},'dismiss')">${t('dismiss')}</button>
         <button class="danger" onclick="resolveReport(${r.id},'delete')">${t('deletePost')}</button>
       </div>
@@ -455,48 +497,21 @@ window.resolveReport = (id, action) => run(async () => {
   await api(`/api/admin/reports/${id}/resolve`, { method: 'POST', body: { action } });
   await loadAdmin(); renderAdmin();
 });
-
 function logsHTML() {
   if (!LOGS.length) return `<p class="small-empty">${t('noLogs')}</p>`;
-  return LOGS.map(l => `
-    <div class="card">
-      <div class="info">${fmt(l.time)}</div>
-      <div><b>@${esc(l.by)}</b> ${esc(t('act_' + l.action))} <span class="info">${esc(l.target)}</span></div>
-    </div>`).join('');
+  return LOGS.map(l => `<div class="card"><div class="info">${fmt(l.time)}</div>
+    <div><b>@${esc(l.by)}</b> ${esc(t('act_' + l.action))} <span class="info">${esc(l.target)}</span></div></div>`).join('');
 }
-
 function statsHTML() {
   const max = Math.max(1, ...STATS.week.map(d => d.users));
-  return `
-    <div class="card"><div class="stats">
-      <div><b>${STATS.users}</b>${t('totalUsers')}</div>
-      <div><b>${STATS.posts}</b>${t('posts')}</div>
-      <div><b>${STATS.messages}</b>${t('totalMsgs')}</div></div>
-      <div class="stats" style="margin-top:14px">
-      <div><b>${STATS.online}</b>${t('activeNow')}</div>
-      <div><b>${STATS.suspended}</b>${t('suspendedCount')}</div>
-      <div><b>${STATS.reports}</b>${t('openReports')}</div></div></div>
-    <div class="card"><div class="h-sec" style="margin:0 0 10px">${t('newUsersWeek')}</div>
+  return `<div class="card"><div class="stats">
+      <div><b>${STATS.users}</b>${t('totalUsers')}</div><div><b>${STATS.posts}</b>${t('posts')}</div><div><b>${STATS.messages}</b>${t('totalMsgs')}</div></div>
+      <div class="stats" style="margin-top:14px"><div><b>${STATS.online}</b>${t('activeNow')}</div><div><b>${STATS.suspended}</b>${t('suspendedCount')}</div><div><b>${STATS.reports}</b>${t('openReports')}</div></div></div>
+    <div class="card"><div class="grp-title" style="margin:0 0 10px">${t('newUsersWeek')}</div>
       ${STATS.week.map(d => `<div class="info">${d.day}
-        <span style="display:inline-block;height:10px;background:var(--grad);border-radius:6px;width:${Math.round(d.users / max * 100)}%;min-width:2px"></span>
+        <span style="display:inline-block;height:10px;background:var(--grad);border-radius:6px;width:${Math.round(d.users / max * 100)}%;min-width:2px;transition:width .6s var(--ease)"></span>
         ${d.users}</div>`).join('')}</div>`;
 }
-
-window.setRole = (u, role) => run(async () => {
-  await api(`/api/admin/users/${u}/role`, { method: 'POST', body: { role } });
-  await loadAdmin(); renderAdmin();
-});
-window.setPassword = u => run(async () => {
-  const pw = prompt(t('newPwPrompt').replace('{u}', u));
-  if (pw === null) return;
-  await api(`/api/admin/users/${u}/password`, { method: 'POST', body: { password: pw } });
-  alert(t('pwChanged'));
-});
-window.delUser = u => run(async () => {
-  if (!confirm(t('confirm'+'Del'))) return;
-  await api(`/api/admin/users/${u}`, { method: 'DELETE' });
-  await loadAdmin(); await loadUsers(); renderAdmin();
-});
 
 // ===== مكالمات الفيديو =====
 $('call-btn').onclick = () => { if (chatWith) startCall(chatWith); };
@@ -510,7 +525,7 @@ async function getMedia() {
   localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
   $('localVideo').srcObject = localStream;
 }
-function showCall(on) { $('call').classList.toggle('hidden', !on); }
+function showCall(on) { $('call').classList.toggle('on', on); }
 async function startCall(to) {
   try { await getMedia(); } catch { return alert('Camera/mic permission denied'); }
   callPeer = to;
@@ -544,10 +559,21 @@ $('reject').onclick = () => {
   if (callPeer) socket.emit('call:end', { to: callPeer });
   callPeer = null; pendingOffer = null;
 };
-$('end-call').onclick = () => {
-  if (callPeer) socket.emit('call:end', { to: callPeer });
-  endCall();
+$('mic-btn').onclick = () => {
+  const tr = localStream && localStream.getAudioTracks()[0];
+  if (!tr) return;
+  tr.enabled = !tr.enabled;
+  $('mic-btn').classList.toggle('off', !tr.enabled);
+  $('mic-btn').innerHTML = ic(tr.enabled ? 'mic' : 'mute');
 };
+$('cam-btn').onclick = () => {
+  const tr = localStream && localStream.getVideoTracks()[0];
+  if (!tr) return;
+  tr.enabled = !tr.enabled;
+  $('cam-btn').classList.toggle('off', !tr.enabled);
+  $('localVideo').classList.toggle('off', !tr.enabled);
+};
+$('end-call').onclick = () => { if (callPeer) socket.emit('call:end', { to: callPeer }); endCall(); };
 function endCall() {
   if (pc) pc.close();
   pc = null;
@@ -558,19 +584,18 @@ function endCall() {
   pendingIce = [];
   showCall(false);
   $('incoming').classList.add('hidden');
+  ['mic-btn', 'cam-btn'].forEach(id => $(id).classList.remove('off'));
+  $('localVideo').classList.remove('off');
+  $('mic-btn').innerHTML = ic('mic');
   callPeer = null; pendingOffer = null;
 }
 
 // ===== البداية =====
 (async () => {
+  hydrate();
   applyLang();
   showAuth('f-login');
   if (!token) return;
-  try {
-    me = await api('/api/me');
-    startApp();
-  } catch {
-    localStorage.removeItem('token');
-    token = '';
-  }
+  try { me = await api('/api/me'); startApp(); }
+  catch { localStorage.removeItem('token'); token = ''; }
 })();
