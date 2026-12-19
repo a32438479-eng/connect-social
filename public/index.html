@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0b0b0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
 <title>Connect</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -41,7 +44,7 @@
   </header>
 
   <section id="view-feed" class="view"><div id="feed"></div></section>
-  <section id="view-friends" class="view"><div class="seg" id="seg"></div><div id="friends-body"></div></section>
+  <section id="view-friends" class="view"><input id="fsearch" class="fsearch" data-i18n-ph="searchUsers" autocomplete="off"><div class="seg" id="seg"></div><div id="friends-body"></div></section>
   <section id="view-chat" class="view"><div id="chat-list"></div></section>
   <section id="view-profile" class="view"><div id="profile"></div></section>
   <section id="view-admin" class="view"><div id="admin-body"></div></section>
@@ -51,7 +54,7 @@
       <i id="ind"></i>
       <button data-view="feed"><span data-ic="home"></span><small data-i18n="feed"></small></button>
       <button data-view="friends"><span data-ic="friends"></span><small data-i18n="friends"></small></button>
-      <button data-view="chat"><span data-ic="chat"></span><small data-i18n="chat"></small></button>
+      <button data-view="chat"><span data-ic="chat"></span><small data-i18n="chat"></small><i id="badge-chat" class="tbadge hidden"></i></button>
       <button data-view="profile"><span data-ic="user"></span><small data-i18n="profile"></small></button>
     </div>
   </nav>
@@ -80,6 +83,15 @@
   </form>
 </section>
 
+<section id="uprof" class="layer">
+  <header class="layer-head glass">
+    <button class="icon-btn glass-btn back" data-close="uprof" aria-label="back"><span data-ic="back"></span></button>
+    <b class="head-title" id="up-title"></b>
+    <span style="width:40px"></span>
+  </header>
+  <div class="layer-body" id="up-body"></div>
+</section>
+
 <!-- التعليقات -->
 <section id="comments" class="layer">
   <header class="layer-head glass">
@@ -106,6 +118,14 @@
 
 <div id="msg-menu" class="overlay hidden"></div>
 
+<div id="share" class="overlay hidden">
+  <div class="sheet">
+    <h3 style="margin-bottom:12px" data-i18n="shareWith"></h3>
+    <div id="share-list"></div>
+    <div class="row-btns"><button id="share-close" class="chip" data-i18n="cancel"></button></div>
+  </div>
+</div>
+
 <div id="edit" class="overlay hidden">
   <div class="sheet">
     <h3 style="margin-bottom:12px" data-i18n="editMsg"></h3>
@@ -122,6 +142,12 @@
     <h3 style="margin-bottom:12px" data-i18n="newPost"></h3>
     <textarea id="post-text" rows="4" data-i18n-ph="whatsOnMind"></textarea>
     <input id="post-files" type="file" multiple accept="image/*,video/*,*/*">
+    <label class="muted" style="font-size:13px" data-i18n="visibility"></label>
+    <select id="post-vis" class="sel" style="width:100%;padding:12px;margin-bottom:6px">
+      <option value="public" data-i18n="vis_public"></option>
+      <option value="friends" data-i18n="vis_friends"></option>
+      <option value="private" data-i18n="vis_private"></option>
+    </select>
     <div class="row-btns">
       <button id="cancel-post" class="chip" data-i18n="cancel"></button>
       <button id="publish" class="chip ok" data-i18n="publish"></button>

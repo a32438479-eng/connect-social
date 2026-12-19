@@ -190,3 +190,20 @@ body.layer-open .bottom,body.layer-open .fab{transform:translateY(160%);opacity:
 .card{border-radius:28px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
 .actions button{border-radius:14px}
 .topbar h2{font-size:30px}
+
+/* ===== الإصدار 11 ===== */
+.avatar{overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.head-who>.avatar{flex:none;width:36px;height:36px;font-size:14px}
+.avatar.big{width:88px;height:88px;margin:0 auto;font-size:32px;cursor:pointer}
+.avatar.xl{width:96px;height:96px;margin:0 auto 10px;font-size:36px}
+.tbadge{position:absolute;top:2px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b30;color:#fff;font-size:11px;font-style:normal;display:grid;place-items:center}
+.fsearch{width:auto;margin:12px 14px 0}
+.pad{padding:14px}
+.pad input{margin-bottom:10px}
+.sel{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;font-family:inherit}
+.bio{margin-top:10px;line-height:1.6;color:var(--muted);white-space:pre-wrap}
+.row-btns.center{justify-content:center}
+.up-stats{display:grid;grid-template-columns:1fr 1fr}
+.toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translate(-50%,-160%);z-index:90;padding:12px 18px;border-radius:18px;max-width:92vw;font-size:14px;transition:transform .45s var(--ease);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast.show{transform:translate(-50%,0)}

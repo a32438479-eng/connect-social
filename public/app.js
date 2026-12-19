@@ -1,5 +1,9 @@
+const unread = {};
+let FEEDBACK = [], fq = '', deferredPrompt = null;
+const avInner = (name, av) => av ? `<img src="${esc(av)}" alt="">` : esc((name || '?')[0]);
+const avOf = u => users.find(x => x.username === u);
 const I18N = {
-ar:{edited:'معدّلة',reply:'رد',copy:'نسخ',edit:'تعديل',comments:'التعليقات',viewAll:'عرض كل التعليقات',noComments:'لا توجد تعليقات بعد',typing:'يكتب...',photo:'صورة',voice:'رسالة صوتية',recording:'جارٍ التسجيل... اضغط للإرسال',editMsg:'تعديل الرسالة',save:'حفظ',ideas:'أفكار لتطوير Connect',ideasSub:'أفكار مقترحة للإصدارات القادمة.',tagline:'تواصل مع أصدقائك بالصور والملفات والمحادثات الخاصة',feed:'الرئيسية',friends:'الأصدقاء',chat:'الرسائل',profile:'حسابي',
+ar:{firstName:'الاسم الأول',lastName:'اسم العائلة',changeAvatar:'تغيير الصورة',editProfile:'تعديل الملف الشخصي',changeEmail:'تغيير البريد الإلكتروني',newEmail:'البريد الجديد (Gmail)',emailChanged:'تم تغيير البريد. صار البريد القديم متاحاً لإنشاء حساب جديد.',email:'البريد',privacy:'الخصوصية',hideFriends:'إخفاء قائمة الأصدقاء',defVis:'الخصوصية الافتراضية للمنشورات',vis_public:'عام',vis_friends:'الأصدقاء فقط',vis_private:'خاص',visibility:'من يرى المنشور؟',reportTitle:'الإبلاغ عن مشكل أو الإبلاغ',reportPh:'اكتب المشكلة أو الملاحظة...',sendReport:'إرسال',reportSentOk:'تم إرسال بلاغك للإدارة، شكراً لك',install:'تثبيت التطبيق على الشاشة الرئيسية',installHint:'التثبيت غير متاح الآن في متصفحك. من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية».',shareWith:'مشاركة مع صديق',shared:'تمت المشاركة',noResults:'لا توجد نتائج',searchUsers:'بحث بالاسم أو اسم المستخدم',lastSeen:'آخر ظهور',followers:'متابعون',friendsHidden:'مخفي',postsLbl:'منشور',sendMsg:'مراسلة',newMsgFrom:'رسالة جديدة من',act_profile:'عدّل ملف حساب',e_email_taken:'هذا البريد مستخدم بالفعل',edited:'معدّلة',reply:'رد',copy:'نسخ',edit:'تعديل',comments:'التعليقات',viewAll:'عرض كل التعليقات',noComments:'لا توجد تعليقات بعد',typing:'يكتب...',photo:'صورة',voice:'رسالة صوتية',recording:'جارٍ التسجيل... اضغط للإرسال',editMsg:'تعديل الرسالة',save:'حفظ',ideas:'أفكار لتطوير Connect',ideasSub:'أفكار مقترحة للإصدارات القادمة.',tagline:'تواصل مع أصدقائك بالصور والملفات والمحادثات الخاصة',feed:'الرئيسية',friends:'الأصدقاء',chat:'الرسائل',profile:'حسابي',
 login:'دخول',signUp:'إنشاء الحساب',toRegister:'ليس لديك حساب؟ سجّل بالجيميل',haveAccount:'عندي حساب بالفعل',loginId:'اسم المستخدم أو الجيميل',password:'كلمة السر',username:'اسم المستخدم',name:'الاسم',
 newPost:'منشور جديد',whatsOnMind:'ماذا تفكر؟',publish:'نشر',cancel:'إلغاء',like:'إعجاب',comment:'تعليق',share:'مشاركة',writeComment:'اكتب تعليقك...',delete:'حذف',deletePost:'حذف المنشور',noPosts:'لا توجد منشورات بعد',
 confirmDelPost:'تبي تحذف هذا المنشور؟',confirmDelMsg:'تبي تحذف هذه الرسالة؟',reportReason:'سبب البلاغ:',reportSent:'تم إرسال البلاغ للإدارة',reportedBy:'بلاغ من',reason:'السبب',dismiss:'تجاهل',
@@ -19,7 +23,7 @@ e_bad_username:'اسم المستخدم: حروف إنجليزية وأرقام 
 e_bad_name:'اكتب اسمك',e_username_taken:'اسم المستخدم أو الجيميل مستخدم سابقاً',e_wrong_login:'البيانات غير صحيحة',e_forbidden:'ليس لديك صلاحية',e_self:'لا يمكنك تنفيذ هذا على حسابك',
 e_bad_user:'مستخدم غير صالح',e_empty:'اكتب نصاً أو أرفق ملفاً',e_generic:'حدث خطأ، حاول مرة أخرى',e_not_found:'غير موجود',e_login:'سجّل دخولك من جديد',
 e_suspended:'هذا الحساب معطّل',e_wrong_old:'كلمة السر الحالية غير صحيحة',e_bad_admin_key:'مفتاح الإدارة غير صحيح',e_admin_disabled:'لوحة الإدارة غير مفعّلة (أضف ADMIN_KEY)'},
-en:{edited:'edited',reply:'Reply',copy:'Copy',edit:'Edit',comments:'Comments',viewAll:'View all comments',noComments:'No comments yet',typing:'typing...',photo:'Photo',voice:'Voice message',recording:'Recording... tap to send',editMsg:'Edit message',save:'Save',ideas:'Ideas to improve Connect',ideasSub:'Suggested features for the next versions.',tagline:'Connect with friends through photos, files and private chats',feed:'Home',friends:'Friends',chat:'Messages',profile:'Profile',
+en:{firstName:'First name',lastName:'Last name',changeAvatar:'Change photo',editProfile:'Edit profile',changeEmail:'Change email',newEmail:'New email (Gmail)',emailChanged:'Email changed. The old address is now free for a new account.',email:'Email',privacy:'Privacy',hideFriends:'Hide friends list',defVis:'Default post visibility',vis_public:'Public',vis_friends:'Friends only',vis_private:'Private',visibility:'Who can see this post?',reportTitle:'Report a problem',reportPh:'Describe the problem or feedback...',sendReport:'Send',reportSentOk:'Your report was sent to the admins, thank you',install:'Install app on home screen',installHint:'Install is not available in this browser now. Use the browser menu and choose "Add to Home screen".',shareWith:'Share with a friend',shared:'Shared',noResults:'No results',searchUsers:'Search by name or username',lastSeen:'Last seen',followers:'Followers',friendsHidden:'Hidden',postsLbl:'Posts',sendMsg:'Message',newMsgFrom:'New message from',act_profile:'edited a profile',e_email_taken:'This email is already in use',edited:'edited',reply:'Reply',copy:'Copy',edit:'Edit',comments:'Comments',viewAll:'View all comments',noComments:'No comments yet',typing:'typing...',photo:'Photo',voice:'Voice message',recording:'Recording... tap to send',editMsg:'Edit message',save:'Save',ideas:'Ideas to improve Connect',ideasSub:'Suggested features for the next versions.',tagline:'Connect with friends through photos, files and private chats',feed:'Home',friends:'Friends',chat:'Messages',profile:'Profile',
 login:'Log in',signUp:'Create account',toRegister:'No account? Sign up with Gmail',haveAccount:'I already have an account',loginId:'Username or Gmail',password:'Password',username:'Username',name:'Name',
 newPost:'New post',whatsOnMind:"What's on your mind?",publish:'Post',cancel:'Cancel',like:'Like',comment:'Comment',share:'Share',writeComment:'Write a comment...',delete:'Delete',deletePost:'Delete post',noPosts:'No posts yet',
 confirmDelPost:'Delete this post?',confirmDelMsg:'Delete this message?',reportReason:'Reason for report:',reportSent:'Report sent to admins',reportedBy:'Reported by',reason:'Reason',dismiss:'Dismiss',
@@ -69,6 +73,8 @@ const P = {
   userPlus:'<circle cx="10" cy="8" r="4"/><path d="M2.5 20c.6-3.5 3.3-5.5 7.5-5.5s6.9 2 7.5 5.5M19 8v6M16 11h6"/>',
   userMinus:'<circle cx="10" cy="8" r="4"/><path d="M2.5 20c.6-3.5 3.3-5.5 7.5-5.5s6.9 2 7.5 5.5M16 11h6"/>',
   mute:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M3.5 3.5l17 17"/>',
+  download:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   refresh:'<path d="M20 12a8 8 0 1 1-2.35-5.65M20 4v5h-5"/>',
   reply:'<path d="M9 15 4 10l5-5M4 10h10a6 6 0 0 1 6 6v2"/>',
   copy:'<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
@@ -162,7 +168,8 @@ const loadPosts = async () => { posts = await api('/api/posts'); };
 const loadFriends = async () => { F = await api('/api/friends'); SUG = await api('/api/suggestions'); };
 const loadChats = async () => { CHATS = await api('/api/chats'); };
 async function loadAdmin() {
-  try { [ADM, STATS, LOGS, REPORTS] = await Promise.all([api('/api/admin/users'), api('/api/admin/stats'), api('/api/admin/logs'), api('/api/admin/reports')]); }
+  try { [ADM, STATS, LOGS, REPORTS] = await Promise.all([api('/api/admin/users'), api('/api/admin/stats'), api('/api/admin/logs'), api('/api/admin/reports')]);
+    FEEDBACK = await api('/api/admin/feedback').catch(() => []); }
   catch (e) { adminKey = ''; ADM = []; alert(errMsg(e.message)); }
 }
 
@@ -180,6 +187,7 @@ async function startApp() {
   });
   socket.on('post:delete', id => { posts = posts.filter(p => p.id !== id); if (view === 'feed') renderFeed(); });
   socket.on('msg', async m => {
+    if (m.to === me.username && m.from !== chatWith) notifyMsg(m);
     if (chatWith && (m.from === chatWith || m.to === chatWith)) paint(m, true);
     if (view === 'chat') { await loadChats(); if (!chatWith) renderChats(); }
   });
@@ -269,8 +277,8 @@ function renderFeed() {
     const liked = p.likes.includes(me.username);
     return `<article class="card">
       <div class="post-head">
-        <div class="avatar">${esc((p.name || '?')[0])}</div>
-        <div style="flex:1;min-width:0"><b>${esc(p.name)}</b><small>@${esc(p.author)}</small></div>
+        <div class="avatar">${avInner(p.name, avOf(p.author)?.avatar)}</div>
+        <div style="flex:1;min-width:0;cursor:pointer" onclick="openUser('${esc(p.author)}')"><b>${esc(p.name)}</b><small>@${esc(p.author)}</small></div>
         ${canDel ? `<button class="icon-btn glass-btn" onclick="delPost(${p.id})" aria-label="delete">${ic('trash')}</button>` : ''}
         ${p.author !== me.username ? `<button class="icon-btn glass-btn" onclick="reportPost(${p.id})" aria-label="report">${ic('flag')}</button>` : ''}
       </div>
@@ -287,7 +295,7 @@ function renderFeed() {
   }).join('') : `<p class="empty">${t('noPosts')}</p>`;
 }
 window.likePost = id => run(() => api(`/api/posts/${id}/like`, { method: 'POST' }));
-window.sharePost = id => run(() => api(`/api/posts/${id}/share`, { method: 'POST' }));
+
 window.reportPost = id => run(async () => {
   const reason = prompt(t('reportReason'));
   if (reason === null) return;
@@ -320,11 +328,12 @@ $('cm-form').onsubmit = e => {
   $('cm-input').value = '';
   run(() => api(`/api/posts/${commentsPostId}/comments`, { method: 'POST', body: { text } }));
 };
-$('fab').onclick = () => $('modal').classList.remove('hidden');
+$('fab').onclick = () => { $('post-vis').value = localStorage.getItem('defVis') || 'public'; $('modal').classList.remove('hidden'); };
 $('cancel-post').onclick = () => $('modal').classList.add('hidden');
 $('publish').onclick = () => run(async () => {
   const fd = new FormData();
   fd.append('text', $('post-text').value);
+  fd.append('vis', $('post-vis').value);
   [...$('post-files').files].forEach(f => fd.append('files', f));
   await api('/api/posts', { method: 'POST', body: fd });
   $('post-text').value = ''; $('post-files').value = '';
@@ -333,7 +342,7 @@ $('publish').onclick = () => run(async () => {
 
 // ===== الأصدقاء: تبويبات منفصلة =====
 const person = (p, actions = '') => `<div class="row" style="cursor:default">
-  <div class="avatar">${esc((p.name || '?')[0])}</div>
+  <div class="avatar">${avInner(p.name, p.avatar)}</div>
   <div style="flex:1;min-width:0"><b>${esc(p.name)}</b>
     <small>@${esc(p.username)}${p.mutual != null ? ` · ${p.mutual} ${t('mutual')}` : ''}</small></div>
   <div class="row-actions">${actions}</div></div>`;
@@ -348,6 +357,7 @@ function renderFriends() {
     sug: [SUG, p => person(p, chipBtn('ok', t('add'), `fr('request','${esc(p.username)}')`)), 'noSug'],
     fr: [F.friends, p => person(p, chipBtn('', t('msgBtn'), `openChatWith('${esc(p.username)}')`) + chipBtn('', t('remove'), `fr('remove','${esc(p.username)}')`)), 'noFriends'],
   };
+  if (fq.trim()) { $('friends-body').innerHTML = userSearchHTML(); return; }
   const [list, render, empty] = panes[fTab];
   $('friends-body').innerHTML = `<div class="pane">${list.map(render).join('') || `<p class="small-empty">${t(empty)}</p>`}</div>`;
 }
@@ -365,7 +375,7 @@ const closeOverlay = id => $(id).classList.add('hidden');
 function renderChats() {
   $('chat-list').innerHTML = CHATS.map(c => `
     <div class="row" onclick="openChat('${esc(c.user.username)}')">
-      <div class="avatar">${esc((c.user.name || '?')[0])}</div>
+      <div class="avatar">${avInner(c.user.name, c.user.avatar)}</div>
       <div style="flex:1;min-width:0"><b>${esc(c.user.name)}</b><small>${esc(c.last)}</small></div>
       <span class="dot ${c.user.online ? 'on' : ''}"></span>
     </div>`).join('') || `<p class="empty">${t('noChats')}</p>`;
@@ -375,7 +385,8 @@ window.openChat = async u => {
   chatWith = u; setReply(null);
   const name = (CHATS.find(c => c.user.username === u)?.user.name) || (users.find(x => x.username === u)?.name) || u;
   $('chat-with').textContent = name;
-  $('chat-av').textContent = (name || '?')[0];
+  $('chat-av').innerHTML = avInner(name, avOf(u)?.avatar);
+  unread[u] = 0; updateBadge();
   setTyping(false);
   openLayer('chatbox');
   await drawChat(u);
@@ -388,7 +399,7 @@ async function drawChat(u) {
 }
 function setTyping(on) {
   const s = $('chat-status');
-  s.textContent = on ? t('typing') : (online.has(chatWith) ? t('online') : t('offline'));
+  s.textContent = on ? t('typing') : statusLine(chatWith);
   s.classList.toggle('live', !!on);
 }
 $('chat-refresh').onclick = () => { if (chatWith) run(() => drawChat(chatWith)); };
@@ -503,7 +514,7 @@ function renderProfile() {
   const likes = mine.reduce((s, p) => s + p.likes.length, 0);
   $('profile').innerHTML = `
     <div class="card" style="text-align:center">
-      <div class="avatar" style="width:90px;height:90px;margin:0 auto 12px;font-size:36px">${esc((me.name || '?')[0])}</div>
+      <div class="avatar xl">${avInner(me.name, me.avatar)}</div>
       <h3>${esc(me.name)} ${me.role === 'admin' ? '<span class="role">Admin</span>' : ''}</h3>
       <small class="muted">@${esc(me.username)}</small>
       <div class="info">${esc(me.email)}</div>
@@ -526,25 +537,49 @@ window.saveProfile = () => run(async () => {
 });
 
 // ===== الإعدادات =====
-const IDEAS = {
-  ar: ['إشعارات فورية عند وصول رسالة أو طلب صداقة', 'قصص تختفي بعد 24 ساعة', 'ردود فعل بالإيموجي على الرسائل والمنشورات', 'بحث داخل المحادثات', 'مجموعات دردشة بين عدة أصدقاء', 'حظر المستخدمين وكتم المحادثات', 'تثبيت التطبيق على الشاشة الرئيسية (PWA)', 'خصوصية المنشور: عام أو للأصدقاء فقط'],
-  en: ['Instant notifications for messages and requests', 'Stories that disappear after 24 hours', 'Emoji reactions on messages and posts', 'Search inside chats', 'Group chats between friends', 'Block and mute users', 'Install as an app on the home screen (PWA)', 'Post privacy: public or friends only']
-};
 function openSettings() { renderSettings(); openLayer('settings'); }
 window.openSettings = openSettings;
 function renderSettings() {
   const body = $('settings-body');
   const open = body.querySelector('.group.open') ? 'open' : '';
+  const parts = (me.name || '').split(' ');
+  const defVis = localStorage.getItem('defVis') || 'public';
   body.innerHTML = `
     <div class="acc-box">
-      <div class="avatar" style="width:78px;height:78px;margin:0 auto;font-size:30px">${esc((me.name || '?')[0])}</div>
-      <h3>${esc(me.name)}</h3>
-      <small class="muted">@${esc(me.username)} · ${esc(me.email)}</small>
+      <div class="avatar big" onclick="$('av-file').click()">${avInner(me.name, me.avatar)}</div>
+      <button class="chip" style="margin-top:12px" onclick="$('av-file').click()">${t('changeAvatar')}</button>
+      <input type="file" id="av-file" accept="image/*" class="hidden">
+      <h3 style="margin-top:10px">${esc(me.name)}</h3>
+      <small class="muted">@${esc(me.username)}</small>
+    </div>
+    <h4 class="grp-title">${t('editProfile')}</h4>
+    <div class="group glass pad">
+      <input id="s-first" value="${esc(parts[0] || '')}" placeholder="${t('firstName')}">
+      <input id="s-last" value="${esc(parts.slice(1).join(' '))}" placeholder="${t('lastName')}">
+      <button class="btn-grad" onclick="saveNames()">${t('saveProfile')}</button>
+    </div>
+    <h4 class="grp-title">${t('changeEmail')}</h4>
+    <div class="group glass pad">
+      <small class="muted" style="display:block;margin-bottom:10px">${esc(me.email)}</small>
+      <input id="s-email" type="email" placeholder="${t('newEmail')}" autocomplete="email">
+      <input id="s-epw" type="password" placeholder="${t('curPw')}" autocomplete="current-password">
+      <button class="btn-grad" onclick="saveEmail()">${t('saveProfile')}</button>
+    </div>
+    <h4 class="grp-title">${t('privacy')}</h4>
+    <div class="group glass">
+      <div class="set-row" onclick="toggleHide()"><span class="set-ic">${ic('eye')}</span><b>${t('hideFriends')}</b><span class="switch ${me.hideFriends ? 'on' : ''}"><i></i></span></div>
+      <div class="set-row"><span class="set-ic">${ic('lock')}</span><b>${t('defVis')}</b>
+        <select class="sel" onchange="localStorage.setItem('defVis', this.value)">
+          <option value="public" ${defVis === 'public' ? 'selected' : ''}>${t('vis_public')}</option>
+          <option value="friends" ${defVis === 'friends' ? 'selected' : ''}>${t('vis_friends')}</option>
+          <option value="private" ${defVis === 'private' ? 'selected' : ''}>${t('vis_private')}</option>
+        </select></div>
     </div>
     <h4 class="grp-title">${t('preferences')}</h4>
     <div class="group glass">
       <div class="set-row" onclick="toggleLang()"><span class="set-ic">${ic('globe')}</span><b>${t('language')}</b><em>${lang === 'ar' ? t('arName') : t('enName')}</em></div>
       <div class="set-row" onclick="toggleTheme()"><span class="set-ic">${ic('moon')}</span><b>${t('theme')}</b><span class="switch ${isLight() ? '' : 'on'}"><i></i></span></div>
+      <div class="set-row" onclick="installApp()"><span class="set-ic">${ic('download')}</span><b>${t('install')}</b></div>
     </div>
     <h4 class="grp-title">${t('security')}</h4>
     <div class="group glass ${open}">
@@ -560,9 +595,11 @@ function renderSettings() {
       <div class="set-row" onclick="switchAccount()"><span class="set-ic">${ic('user')}</span><b>${t('switchAcc')}</b><span class="chev">${ic('chev')}</span></div>
       <div class="set-row" onclick="logout()"><span class="set-ic red">${ic('logout')}</span><b style="color:#ff3b30">${t('logout')}</b></div>
     </div>
-    <h4 class="grp-title">${t('ideas')}</h4>
-    <div class="group glass">${IDEAS[lang].map(x => `<div class="idea"><span class="set-ic">${ic('bulb')}</span><span>${esc(x)}</span></div>`).join('')}</div>
-    <p class="foot">${t('ideasSub')}</p>`;
+    <h4 class="grp-title">${t('reportTitle')}</h4>
+    <div class="group glass pad">
+      <textarea id="rep-text" rows="3" placeholder="${t('reportPh')}"></textarea>
+      <button class="btn-grad" onclick="sendReport()">${t('sendReport')}</button>
+    </div>`;
   hydrate(body);
 }
 window.toggleLang = toggleLang;
@@ -572,6 +609,27 @@ window.changePw = () => run(async () => {
   await api('/api/me/password', { method: 'POST', body: { old: $('c-old').value, password: $('c-new').value } });
   $('c-old').value = ''; $('c-new').value = '';
   alert(t('pwSaved'));
+});
+window.saveNames = () => run(async () => {
+  const name = ($('s-first').value.trim() + ' ' + $('s-last').value.trim()).trim() || me.name;
+  me = await api('/api/me', { method: 'PUT', body: { name, bio: me.bio || '' } });
+  renderSettings(); renderView();
+});
+window.saveEmail = () => run(async () => {
+  me = await api('/api/me/email', { method: 'PUT', body: { email: $('s-email').value.trim(), password: $('s-epw').value } });
+  alert(t('emailChanged'));
+  renderSettings();
+});
+window.toggleHide = () => run(async () => {
+  me = await api('/api/me/settings', { method: 'PUT', body: { hideFriends: !me.hideFriends } });
+  renderSettings();
+});
+window.sendReport = () => run(async () => {
+  const text = $('rep-text').value.trim();
+  if (!text) return;
+  await api('/api/feedback', { method: 'POST', body: { text } });
+  $('rep-text').value = '';
+  alert(t('reportSentOk'));
 });
 
 // ===== لوحة الإدارة =====
@@ -602,6 +660,7 @@ function userCards(q = '') {
       <div class="info">📰 ${u.posts} ${t('posts')} · 👥 ${u.friends} · 💬 ${u.messages} · ${u.online ? t('online') : t('offline')}</div>
       ${u.username === me.username ? '' : `<div class="row-actions" style="margin-top:10px;justify-content:flex-start">
         <button class="chip" onclick="toggleSuspend('${esc(u.username)}', ${!u.suspended})">${u.suspended ? t('unsuspend') : t('suspend')}</button>
+        <button class="chip" onclick="editUser('${esc(u.username)}')">${t('edit')}</button>
         <button class="chip" onclick="viewUserPosts('${esc(u.username)}')">${t('viewPosts')}</button>
         <button class="chip" onclick="setPassword('${esc(u.username)}')">${t('setPw')}</button>
         <button class="chip" onclick="setRole('${esc(u.username)}','${u.role === 'admin' ? 'user' : 'admin'}')">${u.role === 'admin' ? t('removeAdmin') : t('makeAdmin')}</button>
@@ -637,6 +696,10 @@ window.delUser = u => run(async () => {
   await loadAdmin(); await loadUsers(); renderAdmin();
 });
 function reportsHTML() {
+  const fb = FEEDBACK.map(f => `<div class="card"><div class="info">@${esc(f.by)} · ${fmt(f.time)}</div><p>${esc(f.text)}</p></div>`).join('');
+  return (fb ? `<div class="grp-title">${t('reportTitle')}</div>${fb}` : '') + reportsList();
+}
+function reportsList() {
   if (!REPORTS.length) return `<p class="small-empty">${t('noReports')}</p>`;
   return REPORTS.map(r => `
     <div class="card">
@@ -761,3 +824,119 @@ if (window.visualViewport) {
   visualViewport.addEventListener('resize', fit);
   fit();
 }
+
+// ===== الإصدار 11: الملف الشخصي، البحث، الإشعارات، المشاركة =====
+function ago(ts) {
+  const diff = (Date.now() - ts) / 1000;
+  const rtf = new Intl.RelativeTimeFormat(lang === 'ar' ? 'ar' : 'en', { numeric: 'auto' });
+  for (const [unit, sec] of [['day', 86400], ['hour', 3600], ['minute', 60]])
+    if (diff >= sec) return rtf.format(-Math.floor(diff / sec), unit);
+  return rtf.format(0, 'second');
+}
+function statusLine(u) {
+  if (online.has(u)) return t('online');
+  const seen = avOf(u)?.seen;
+  return seen ? `${t('lastSeen')}: ${ago(seen)}` : t('offline');
+}
+function showToast(text) {
+  const el = document.createElement('div');
+  el.className = 'toast glass';
+  el.textContent = text;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 500); }, 2800);
+}
+function updateBadge() {
+  const n = Object.values(unread).reduce((a, b) => a + b, 0);
+  const b = $('badge-chat');
+  b.textContent = n > 9 ? '9+' : n;
+  b.classList.toggle('hidden', !n);
+}
+function notifyMsg(m) {
+  unread[m.from] = (unread[m.from] || 0) + 1;
+  updateBadge();
+  showToast(`${t('newMsgFrom')} ${avOf(m.from)?.name || m.from}`);
+}
+function userSearchHTML() {
+  const q = fq.trim().toLowerCase();
+  const rows = users.filter(u => u.username !== me.username &&
+    (u.username.includes(q) || (u.name || '').toLowerCase().includes(q))).slice(0, 30);
+  return rows.map(u => `<div class="row" onclick="openUser('${esc(u.username)}')">
+    <div class="avatar">${avInner(u.name, u.avatar)}</div>
+    <div style="flex:1;min-width:0"><b>${esc(u.name)}</b><small>@${esc(u.username)}</small></div>
+    <span class="dot ${u.online ? 'on' : ''}"></span></div>`).join('') || `<p class="small-empty">${t('noResults')}</p>`;
+}
+window.openUser = async u => {
+  const d = await api(`/api/users/${encodeURIComponent(u)}`);
+  const name = esc(d.username);
+  const btns = d.isMe ? '' : (d.friend
+    ? `<button class="chip ok" onclick="openChatFromProfile('${name}')">${t('sendMsg')}</button><button class="chip" onclick="fru('remove','${name}')">${t('remove')}</button>`
+    : d.pending ? `<button class="chip" onclick="fru('cancel','${name}')">${t('cancelReq')}</button>`
+    : d.incoming ? `<button class="chip ok" onclick="fru('accept','${name}')">${t('accept')}</button><button class="chip" onclick="fru('reject','${name}')">${t('reject')}</button>`
+    : `<button class="chip ok" onclick="fru('request','${name}')">${t('add')}</button>`);
+  const status = d.online ? t('online') : (d.seen ? `${t('lastSeen')}: ${ago(d.seen)}` : t('offline'));
+  $('up-title').textContent = '@' + d.username;
+  $('up-body').innerHTML = `
+    <div class="acc-box">
+      <div class="avatar xl">${avInner(d.name, d.avatar)}</div>
+      <h3>${esc(d.name)}</h3>
+      <small class="muted">@${esc(d.username)} · ${status}</small>
+      ${d.bio ? `<p class="bio">${esc(d.bio)}</p>` : ''}
+      <div class="stats up-stats" style="margin-top:14px">
+        <div><b>${d.postsCount}</b>${t('postsLbl')}</div>
+        <div><b>${d.friendsCount ?? '—'}</b>${d.friendsCount == null ? t('friendsHidden') : t('followers')}</div>
+      </div>
+      <div class="row-btns center">${btns}</div>
+    </div>
+    <div>${d.posts.map(p => `<article class="card">${p.text ? `<p>${esc(p.text)}</p>` : ''}${p.files.map(fileHTML).join('')}<small class="muted">${fmt(p.time)}</small></article>`).join('') || `<p class="small-empty">${t('noPosts')}</p>`}</div>`;
+  openLayer('uprof');
+};
+window.fru = (action, u) => run(async () => {
+  await api(`/api/friends/${action}`, { method: 'POST', body: { user: u } });
+  await loadFriends();
+  await window.openUser(u);
+});
+window.openChatFromProfile = u => { closeLayer('uprof'); openChatWith(u); };
+window.sharePost = id => {
+  const list = F.friends;
+  $('share-list').innerHTML = list.length ? list.map(f => `<div class="row" onclick="shareTo('${esc(f.username)}',${id})">
+      <div class="avatar">${avInner(f.name, f.avatar)}</div>
+      <div style="flex:1;min-width:0"><b>${esc(f.name)}</b><small>@${esc(f.username)}</small></div>${ic('share')}</div>`).join('')
+    : `<p class="small-empty">${t('noFriends')}</p>`;
+  openOverlay('share');
+};
+window.shareTo = (u, id) => {
+  const p = posts.find(x => x.id === id);
+  if (p) socket.emit('msg:send', { to: u, text: `📌 @${p.author}: ${(p.text || '📎').slice(0, 160)}` });
+  api(`/api/posts/${id}/share`, { method: 'POST' }).catch(() => {});
+  closeOverlay('share');
+  showToast(t('shared'));
+};
+window.editUser = u => run(async () => {
+  const user = ADM.find(x => x.username === u);
+  const name = prompt(t('name'), user?.name || ''); if (name === null) return;
+  const bio = prompt(t('bioLabel'), user?.bio || ''); if (bio === null) return;
+  const email = prompt(t('email'), user?.email || ''); if (email === null) return;
+  await api(`/api/admin/users/${u}/profile`, { method: 'PUT', body: { name, bio, email } });
+  await loadAdmin(); renderAdmin();
+});
+window.installApp = async () => {
+  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+  else alert(t('installHint'));
+};
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+document.addEventListener('change', e => {
+  if (e.target.id !== 'av-file' || !e.target.files[0]) return;
+  run(async () => {
+    const fd = new FormData();
+    fd.append('file', e.target.files[0]);
+    const up = await api('/api/chat/upload', { method: 'POST', body: fd });
+    me = await api('/api/me', { method: 'PUT', body: { name: me.name, bio: me.bio || '', avatar: up.url } });
+    renderSettings(); renderView();
+  });
+});
+$('fsearch').oninput = e => { fq = e.target.value; renderFriends(); };
+$('chat-av').onclick = () => { if (chatWith) openUser(chatWith); };
+$('chat-with').onclick = () => { if (chatWith) openUser(chatWith); };
+$('share-close').onclick = () => closeOverlay('share');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
