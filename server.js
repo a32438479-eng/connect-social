@@ -222,7 +222,7 @@ app.get('/api/health', wrap(async (req, res) => {
       else cloudinary = 'auth_failed_' + r.status;
     } catch { cloudinary = 'unreachable'; }
   }
-  res.json({ ok: database === 'connected' && tables && cloudinary === 'connected', database,
+  res.json({ version: 'v27', ok: database === 'connected' && tables && cloudinary === 'connected', database,
     tables: tables ? 'ready' : 'missing', cloudinary, node: process.version });
 }));
 
@@ -585,6 +585,30 @@ app.post('/api/posts/:id/like', auth, (req, res) => {
   save(); broadcastPost('post:update', p); res.json(p);
 });
 
+app.put('/api/posts/:id/comments/:cid', auth, (req, res) => {
+  const p = findPost(req.params.id);
+  const c = p && p.comments.find(x => x.id === Number(req.params.cid));
+  if (!c) return res.status(404).json({ error: 'not_found' });
+  if (c.author !== req.user.username) return res.status(403).json({ error: 'forbidden' });
+  const text = String(req.body.text || '').trim().slice(0, 500);
+  if (!text) return res.status(400).json({ error: 'empty' });
+  c.text = text; c.edited = true; save();
+  broadcastPost('post:update', p);
+  res.json(p);
+});
+
+app.delete('/api/posts/:id/comments/:cid', auth, (req, res) => {
+  const p = findPost(req.params.id);
+  const c = p && p.comments.find(x => x.id === Number(req.params.cid));
+  if (!c) return res.status(404).json({ error: 'not_found' });
+  const allowed = c.author === req.user.username || p.author === req.user.username || req.user.role === 'admin';
+  if (!allowed) return res.status(403).json({ error: 'forbidden' });
+  p.comments = p.comments.filter(x => x !== c);
+  save();
+  broadcastPost('post:update', p);
+  res.json(p);
+});
+
 app.post('/api/posts/:id/comments', auth, (req, res) => {
   const p = findPost(req.params.id);
   const text = String(req.body.text || '').trim().slice(0, 500);
@@ -737,6 +761,13 @@ app.delete('/api/admin/reports/:id', adminOnly, (req, res) => {
   res.json({ ok: true });
 });
 
+app.post('/api/admin/reports/clear', adminOnly, (req, res) => {
+  db.reports = [];
+  logAdmin(req.user.username, 'dismiss_report', 'all');
+  save();
+  res.json({ ok: true });
+});
+
 app.post('/api/admin/reports/:id/resolve', adminOnly, (req, res) => {
   const r = db.reports.find(x => x.id === Number(req.params.id));
   if (!r) return res.status(404).json({ error: 'not_found' });
@@ -871,5 +902,7 @@ process.on('SIGTERM', async () => {
   await flush().catch(() => {});
   process.exit(0);
 });
+
+app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 
 init().catch(err => { console.error('Startup failed:', err.message); process.exit(1); });
