@@ -114,6 +114,7 @@ function save() {
 const CLD = { cloud: (process.env.CLOUDINARY_CLOUD_NAME || '').trim(), key: (process.env.CLOUDINARY_API_KEY || '').trim(), secret: (process.env.CLOUDINARY_API_SECRET || '').trim() };
 const isUpload = u => u.startsWith('/uploads/') || u.startsWith('https://res.cloudinary.com/');
 async function storeFile(f) {
+  if (/\.(apk|exe|bat|sh|msi)$/i.test(f.originalname || '')) throw new Error('نوع الملف غير مسموح به');
   const ts = Math.floor(Date.now() / 1000);
   const signature = crypto.createHash('sha1').update(`timestamp=${ts}${CLD.secret}`).digest('hex');
   const form = new FormData();
@@ -487,6 +488,17 @@ app.post('/api/notifications/read', auth, (req, res) => {
   res.json({ ok: true });
 });
 
+app.post('/api/messages/read', auth, (req, res) => {
+  const me = req.user.username, w = clean(req.body.with);
+  let changed = false;
+  for (const m of db.messages) if (m.from === w && m.to === me) {
+    m.readBy = m.readBy || [];
+    if (!m.readBy.includes(me)) { m.readBy.push(me); changed = true; }
+  }
+  if (changed) { save(); relay('msg:seen', w, { by: me }); }
+  res.json({ ok: true });
+});
+
 app.post('/api/chat/upload', auth, upload.single('file'), storeMw, (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'empty' });
   res.json(req.stored);
@@ -514,9 +526,11 @@ app.get('/api/posts', auth, (req, res) => res.json([...db.posts].filter(p => can
 app.post('/api/posts', auth, upload.array('files', 10), storeMw, (req, res) => {
   const text = String(req.body.text || '').slice(0, 2000);
   const files = req.stored || [];
+  const embed = parseEmbed(req.body.embed);
+  if (String(req.body.embed || '').trim() && !embed) return res.status(400).json({ error: 'bad_embed' });
   if (!text && !files.length) return res.status(400).json({ error: 'empty' });
   const p = { id: db.postId++, author: req.user.username, name: req.user.name, text, files, vis: ['public', 'friends', 'private'].includes(req.body.vis) ? req.body.vis : 'public',
-    likes: [], comments: [], shares: 0, time: now() };
+    likes: [], comments: [], shares: 0, views: [], embed, time: now() };
   db.posts.push(p); save();
   broadcastPost('post:new', p);
   res.json(p);
@@ -535,9 +549,11 @@ app.delete('/api/posts/:id', auth, (req, res) => {
 
 app.post('/api/posts/:id/like', auth, (req, res) => {
   const p = findPost(req.params.id);
-  if (!p) return res.status(404).json({ error: 'not_found' });
   const u = req.user.username;
-  p.likes = p.likes.includes(u) ? p.likes.filter(x => x !== u) : [...p.likes, u];
+  if (!p || !canSee(p, u)) return res.status(404).json({ error: 'not_found' });
+  const added = toggleReaction(p, '❤️', u);
+  p.likes = p.reactions['❤️'] || [];
+  if (added && p.author !== u) notify(p.author, { kind: 'react', text: `${req.user.name} أعجب بمنشورك` });
   save(); broadcastPost('post:update', p); res.json(p);
 });
 
@@ -568,7 +584,36 @@ app.post('/api/posts/:id/react', auth, (req, res) => {
   const u = req.user.username;
   if (!p || !REACTIONS.includes(emoji) || !canSee(p, u)) return res.status(400).json({ error: 'bad_emoji' });
   if (toggleReaction(p, emoji, u) && p.author !== u) notify(p.author, { kind: 'react', text: `${req.user.name} تفاعل ${emoji} مع منشورك` });
+  p.likes = p.reactions['❤️'] || [];
   save(); broadcastPost('post:update', p); res.json(p);
+});
+
+function parseEmbed(raw) {
+  const url = String(raw || '').trim();
+  if (!url) return null;
+  let m;
+  if ((m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,20})/)))
+    return { provider: 'youtube', src: `https://www.youtube.com/embed/${m[1]}` };
+  if ((m = url.match(/tiktok\.com\/.*\/video\/(\d+)/)))
+    return { provider: 'tiktok', src: `https://www.tiktok.com/embed/v2/${m[1]}` };
+  if ((m = url.match(/instagram\.com\/(reel|reels|p)\/([\w-]+)/)))
+    return { provider: 'instagram', src: `https://www.instagram.com/${m[1] === 'p' ? 'p' : 'reel'}/${m[2]}/embed` };
+  return null;
+}
+
+app.post('/api/posts/:id/view', auth, (req, res) => {
+  const p = findPost(req.params.id);
+  if (!p || !canSee(p, req.user.username)) return res.status(404).json({ error: 'not_found' });
+  p.views = p.views || [];
+  if (!p.views.includes(req.user.username)) { p.views.push(req.user.username); save(); }
+  res.json({ views: p.views.length });
+});
+
+app.get('/api/reels', auth, (req, res) => {
+  const me = req.user.username;
+  const items = db.posts.filter(p => canSee(p, me) && (p.embed || (p.files || []).some(f => f.type && f.type.startsWith('video/'))));
+  for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
+  res.json(items.slice(0, 50));
 });
 
 app.post('/api/posts/:id/share', auth, (req, res) => {
@@ -651,6 +696,14 @@ app.post('/api/posts/:id/report', auth, (req, res) => {
 app.get('/api/admin/reports', adminOnly, (req, res) =>
   res.json(db.reports.filter(r => r.status === 'open').map(r => ({ ...r, post: findPost(r.postId) || null })))
 );
+
+app.delete('/api/admin/reports/:id', adminOnly, (req, res) => {
+  const id = Number(req.params.id);
+  db.reports = db.reports.filter(r => r.id !== id);
+  logAdmin(req.user.username, 'dismiss_report', id);
+  save();
+  res.json({ ok: true });
+});
 
 app.post('/api/admin/reports/:id/resolve', adminOnly, (req, res) => {
   const r = db.reports.find(x => x.id === Number(req.params.id));
