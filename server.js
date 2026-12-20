@@ -160,7 +160,7 @@ const blockKey = (a, b) => `${a}>${b}`;
 const isBlocked = (a, b) => db.blocks.includes(blockKey(a, b)) || db.blocks.includes(blockKey(b, a));
 const mutesOf = u => db.mutes.filter(k => k.startsWith(u + '>')).map(k => k.split('>')[1]);
 const card = u => ({ username: u, name: db.users[u].name, bio: db.users[u].bio, online: online.has(u), avatar: db.users[u].avatar || '', seen: db.users[u].seen || 0 });
-const fullUser = u => ({ username: u.username, name: u.name, email: u.email, bio: u.bio, role: u.role, createdAt: u.createdAt, avatar: u.avatar || '', hideFriends: !!u.hideFriends, mutes: mutesOf(u.username) });
+const fullUser = u => ({ username: u.username, name: u.name, email: u.email, bio: u.bio, role: u.role, createdAt: u.createdAt, avatar: u.avatar || '', hideFriends: !!u.hideFriends, mutes: mutesOf(u.username), saved: u.saved || [] });
 
 function makeSession(username) {
   const tok = crypto.randomBytes(32).toString('hex');
@@ -528,12 +528,40 @@ app.post('/api/posts', auth, upload.array('files', 10), storeMw, (req, res) => {
   const files = req.stored || [];
   const embed = parseEmbed(req.body.embed);
   if (String(req.body.embed || '').trim() && !embed) return res.status(400).json({ error: 'bad_embed' });
-  if (!text && !files.length) return res.status(400).json({ error: 'empty' });
+  if (!text && !files.length && !embed) return res.status(400).json({ error: 'empty' });
   const p = { id: db.postId++, author: req.user.username, name: req.user.name, text, files, vis: ['public', 'friends', 'private'].includes(req.body.vis) ? req.body.vis : 'public',
     likes: [], comments: [], shares: 0, views: [], embed, time: now() };
   db.posts.push(p); save();
   broadcastPost('post:new', p);
   res.json(p);
+});
+
+// تعديل منشورك
+app.put('/api/posts/:id', auth, (req, res) => {
+  const p = findPost(req.params.id);
+  if (!p) return res.status(404).json({ error: 'not_found' });
+  if (p.author !== req.user.username) return res.status(403).json({ error: 'forbidden' });
+  const text = String(req.body.text || '').slice(0, 2000);
+  if (!text.trim() && !(p.files || []).length && !p.embed) return res.status(400).json({ error: 'empty' });
+  p.text = text; p.edited = true; save();
+  broadcastPost('post:update', p);
+  res.json(p);
+});
+
+// حفظ المنشورات (المحفوظات)
+app.post('/api/posts/:id/save', auth, (req, res) => {
+  const p = findPost(req.params.id);
+  if (!p || !canSee(p, req.user.username)) return res.status(404).json({ error: 'not_found' });
+  req.user.saved = req.user.saved || [];
+  const on = !req.user.saved.includes(p.id);
+  req.user.saved = on ? [...req.user.saved, p.id] : req.user.saved.filter(x => x !== p.id);
+  save();
+  res.json({ saved: on });
+});
+
+app.get('/api/saved', auth, (req, res) => {
+  const ids = req.user.saved || [];
+  res.json(db.posts.filter(p => ids.includes(p.id) && canSee(p, req.user.username)).reverse());
 });
 
 app.delete('/api/posts/:id', auth, (req, res) => {
@@ -593,11 +621,15 @@ function parseEmbed(raw) {
   if (!url) return null;
   let m;
   if ((m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,20})/)))
-    return { provider: 'youtube', src: `https://www.youtube.com/embed/${m[1]}` };
+    return { provider: 'youtube', url, src: `https://www.youtube.com/embed/${m[1]}` };
   if ((m = url.match(/tiktok\.com\/.*\/video\/(\d+)/)))
-    return { provider: 'tiktok', src: `https://www.tiktok.com/embed/v2/${m[1]}` };
+    return { provider: 'tiktok', url, src: `https://www.tiktok.com/embed/v2/${m[1]}` };
   if ((m = url.match(/instagram\.com\/(reel|reels|p)\/([\w-]+)/)))
-    return { provider: 'instagram', src: `https://www.instagram.com/${m[1] === 'p' ? 'p' : 'reel'}/${m[2]}/embed` };
+    return { provider: 'instagram', url, src: `https://www.instagram.com/${m[1] === 'p' ? 'p' : 'reel'}/${m[2]}/embed` };
+  if ((m = url.match(/(?:^|\/\/|\.)(?:facebook\.com|fb\.watch|fb\.com)\//i))) {
+    const video = /\/videos\/|\/watch|fb\.watch|\/reel\//i.test(url);
+    return { provider: 'facebook', url, src: `https://www.facebook.com/plugins/${video ? 'video' : 'post'}.php?href=${encodeURIComponent(url)}&show_text=false&width=560` };
+  }
   return null;
 }
 
