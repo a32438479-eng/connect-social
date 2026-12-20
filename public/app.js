@@ -377,11 +377,30 @@ function paintComments() {
   const p = posts.find(x => x.id === commentsPostId);
   if (!p) return;
   $('cm-title').textContent = `${t('comments')} (${p.comments.length})`;
-  $('cm-list').innerHTML = p.comments.length ? p.comments.map(c => `
-    <div class="cm-row"><div class="avatar sm">${esc((c.name || '?')[0])}</div>
-      <div class="cbub"><b>${esc(c.name)}</b><div>${esc(c.text)}</div></div></div>`).join('')
-    : `<p class="empty">${t('noComments')}</p>`;
+  $('cm-list').innerHTML = p.comments.length ? p.comments.map(c => {
+    const own = c.author === me.username;
+    const canDel = own || p.author === me.username || me.role === 'admin';
+    const acts = (own || canDel) ? `<div class="cm-acts">${own ? `<button onclick="editComment(${p.id},${c.id})">${t('edit')}</button>` : ''}${canDel ? `<button class="danger-t" onclick="deleteComment(${p.id},${c.id})">${t('delete')}</button>` : ''}</div>` : '';
+    return `<div class="cm-row"><div class="avatar sm">${avInner(c.name, avOf(c.author)?.avatar)}</div>
+      <div class="cbub"><b>${esc(c.name)}${c.edited ? ` · <small>${t('edited')}</small>` : ''}</b><div>${esc(c.text)}</div>${acts}</div></div>`;
+  }).join('') : `<p class="empty">${t('noComments')}</p>`;
 }
+window.editComment = (pid, cid) => {
+  const p = posts.find(x => x.id === pid);
+  const c = p && p.comments.find(x => x.id === cid);
+  if (!c) return;
+  $('edit-box').value = c.text;
+  $('edit-save').onclick = () => run(async () => {
+    await api(`/api/posts/${pid}/comments/${cid}`, { method: 'PUT', body: { text: $('edit-box').value } });
+    closeOverlay('edit');
+  });
+  $('edit-cancel').onclick = () => closeOverlay('edit');
+  openOverlay('edit');
+};
+window.deleteComment = (pid, cid) => run(async () => {
+  if (!confirm(t('confirmDelComment'))) return;
+  await api(`/api/posts/${pid}/comments/${cid}`, { method: 'DELETE' });
+});
 $('cm-form').onsubmit = e => {
   e.preventDefault();
   const text = $('cm-input').value.trim();
@@ -768,7 +787,8 @@ window.delUser = u => run(async () => {
 });
 function reportsHTML() {
   const fb = FEEDBACK.map(f => `<div class="card"><div class="info">@${esc(f.by)} · ${fmt(f.time)}</div><p>${esc(f.text)}</p></div>`).join('');
-  return (fb ? `<div class="grp-title">${t('reportTitle')}</div>${fb}` : '') + reportsList();
+  const bar = `<div class="row-btns" style="justify-content:flex-start;padding:8px 14px"><button class="chip danger" onclick="clearReports()">${t('clearReports')}</button></div>`;
+  return bar + (fb ? `<div class="grp-title">${t('reportTitle')}</div>${fb}` : '') + reportsList();
 }
 function reportsList() {
   if (!REPORTS.length) return `<p class="small-empty">${t('noReports')}</p>`;
@@ -1365,3 +1385,10 @@ function storyThumb(g) {
   const last = imgs[imgs.length - 1];
   return last ? `<img class="story-thumb" src="${esc(last.file.url)}" alt="">` : avInner(g.user.name, g.user.avatar);
 }
+
+window.clearReports = () => run(async () => {
+  if (!confirm(t('confirmClearReports'))) return;
+  await api('/api/admin/reports/clear', { method: 'POST' });
+  await loadAdmin();
+  renderAdmin();
+});
