@@ -29,10 +29,11 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 
 // الحالة تُحمّل من PostgreSQL عند التشغيل، وتُحفظ فيه بعد كل تغيير
 const db = {
   users: {}, sessions: {}, posts: [], messages: [], friends: [], requests: [],
-  reports: [], feedback: [], logs: [],
+  reports: [], feedback: [], logs: [], blocks: [], mutes: [], stories: [], storyId: 1,
+  notifications: [], notifId: 1,
   postId: 1, msgId: 1, logId: 1, reportId: 1, feedbackId: 1, cmtId: 0,
 };
-const TABLES = ['users', 'sessions', 'posts', 'messages', 'friends', 'requests', 'reports', 'feedback', 'logs', 'meta'];
+const TABLES = ['users', 'sessions', 'posts', 'messages', 'friends', 'requests', 'reports', 'feedback', 'logs', 'blocks', 'mutes', 'stories', 'notifications', 'meta'];
 
 async function loadAll() {
   const rows = async t => (await pool.query(`SELECT k, data FROM ${t}`)).rows;
@@ -46,6 +47,10 @@ async function loadAll() {
   db.reports = (await rows('reports')).map(r => r.data).sort(byId);
   db.feedback = (await rows('feedback')).map(r => r.data).sort(byId);
   db.logs = (await rows('logs')).map(r => r.data).sort(byId);
+  db.blocks = (await rows('blocks')).map(r => r.k);
+  db.mutes = (await rows('mutes')).map(r => r.k);
+  db.stories = (await rows('stories')).map(r => r.data).sort(byId);
+  db.notifications = (await rows('notifications')).map(r => r.data).sort(byId);
   const meta = (await rows('meta')).find(r => r.k === 'counters');
   if (meta) Object.assign(db, meta.data);
 }
@@ -63,7 +68,11 @@ function entriesOf() {
     reports: db.reports.map(r => [String(r.id), r]),
     feedback: db.feedback.map(f => [String(f.id), f]),
     logs: db.logs.map(l => [String(l.id), l]),
-    meta: [['counters', { postId: db.postId, msgId: db.msgId, logId: db.logId, reportId: db.reportId, feedbackId: db.feedbackId, cmtId: db.cmtId }]],
+    blocks: db.blocks.map(k => [k, true]),
+    mutes: db.mutes.map(k => [k, true]),
+    stories: db.stories.map(x => [String(x.id), x]),
+    notifications: db.notifications.map(n => [String(n.id), n]),
+    meta: [['counters', { postId: db.postId, msgId: db.msgId, logId: db.logId, reportId: db.reportId, feedbackId: db.feedbackId, cmtId: db.cmtId, storyId: db.storyId, notifId: db.notifId }]],
   };
 }
 async function syncTable(client, table, entries) {
@@ -146,8 +155,11 @@ const findByEmail = e => Object.values(db.users).find(u => u.email === e);
 const pairKey = (a, b) => [a, b].sort().join('|');
 const friendsOf = u => db.friends.filter(k => k.split('|').includes(u)).map(k => k.split('|').find(x => x !== u));
 const areFriends = (a, b) => db.friends.includes(pairKey(a, b));
+const blockKey = (a, b) => `${a}>${b}`;
+const isBlocked = (a, b) => db.blocks.includes(blockKey(a, b)) || db.blocks.includes(blockKey(b, a));
+const mutesOf = u => db.mutes.filter(k => k.startsWith(u + '>')).map(k => k.split('>')[1]);
 const card = u => ({ username: u, name: db.users[u].name, bio: db.users[u].bio, online: online.has(u), avatar: db.users[u].avatar || '', seen: db.users[u].seen || 0 });
-const fullUser = u => ({ username: u.username, name: u.name, email: u.email, bio: u.bio, role: u.role, createdAt: u.createdAt, avatar: u.avatar || '', hideFriends: !!u.hideFriends });
+const fullUser = u => ({ username: u.username, name: u.name, email: u.email, bio: u.bio, role: u.role, createdAt: u.createdAt, avatar: u.avatar || '', hideFriends: !!u.hideFriends, mutes: mutesOf(u.username) });
 
 function makeSession(username) {
   const tok = crypto.randomBytes(32).toString('hex');
@@ -268,17 +280,28 @@ app.get('/api/users/:u', auth, (req, res) => {
   const posts = db.posts.filter(p => p.author === u && canSee(p, me)).reverse();
   const hide = owner.hideFriends && u !== me;
   res.json({ ...card(u), createdAt: owner.createdAt, friendsCount: hide ? null : friendsOf(u).length, friendsHidden: hide,
-    friend: areFriends(me, u), pending: db.requests.some(r => r.from === me && r.to === u),
+    friend: areFriends(me, u), blocked: db.blocks.includes(blockKey(me, u)), muted: db.mutes.includes(blockKey(me, u)), pending: db.requests.some(r => r.from === me && r.to === u),
     incoming: db.requests.some(r => r.from === u && r.to === me), postsCount: posts.length, posts, isMe: u === me });
 });
 
 app.put('/api/me/email', auth, (req, res) => {
-  const email = clean(req.body.email);
-  if (!GMAIL_RE.test(email)) return res.status(400).json({ error: 'bad_gmail' });
   if (hash(String(req.body.password || ''), req.user.salt) !== req.user.pass) return res.status(400).json({ error: 'wrong_old' });
-  const other = findByEmail(email);
-  if (other && other !== req.user) return res.status(409).json({ error: 'email_taken' });
-  req.user.email = email; save();
+  const email = clean(req.body.email);
+  const newPw = String(req.body.newPassword || '');
+  if (email) {
+    if (!GMAIL_RE.test(email)) return res.status(400).json({ error: 'bad_gmail' });
+    const other = findByEmail(email);
+    if (other && other !== req.user) return res.status(409).json({ error: 'email_taken' });
+    req.user.email = email;
+  }
+  if (newPw) {
+    if (newPw.length < 8) return res.status(400).json({ error: 'weak_password' });
+    req.user.salt = newSalt();
+    req.user.pass = hash(newPw, req.user.salt);
+    for (const t of Object.keys(db.sessions))
+      if (db.sessions[t] === req.user.username && t !== req.token) delete db.sessions[t];
+  }
+  save();
   res.json(fullUser(req.user));
 });
 
@@ -317,16 +340,31 @@ app.post('/api/friends/:action', auth, (req, res) => {
   const me = req.user.username, other = clean(req.body.user), a = req.params.action;
   if (!db.users[other] || other === me) return res.status(400).json({ error: 'bad_user' });
   if (a === 'request') {
+    if (isBlocked(me, other)) return res.status(403).json({ error: 'blocked' });
     if (areFriends(me, other)) return res.json({ ok: true });
     if (db.requests.some(r => r.from === other && r.to === me)) acceptReq(other, me);
-    else if (!db.requests.some(r => r.from === me && r.to === other)) db.requests.push({ from: me, to: other, time: now() });
+    else if (!db.requests.some(r => r.from === me && r.to === other)) {
+      db.requests.push({ from: me, to: other, time: now() });
+      notify(other, { kind: 'friend', text: `${req.user.name} أرسل لك طلب صداقة` });
+    }
   } else if (a === 'accept') {
     if (!db.requests.some(r => r.from === other && r.to === me)) return res.status(404).json({ error: 'not_found' });
     acceptReq(other, me);
+    notify(other, { kind: 'friend', text: `${req.user.name} قبل طلب صداقتك` });
   } else if (a === 'reject') {
     db.requests = db.requests.filter(r => !(r.from === other && r.to === me));
   } else if (a === 'cancel') {
     db.requests = db.requests.filter(r => !(r.from === me && r.to === other));
+  } else if (a === 'block') {
+    if (!db.blocks.includes(blockKey(me, other))) db.blocks.push(blockKey(me, other));
+    db.friends = db.friends.filter(k => k !== pairKey(me, other));
+    db.requests = db.requests.filter(r => !((r.from === me && r.to === other) || (r.from === other && r.to === me)));
+  } else if (a === 'unblock') {
+    db.blocks = db.blocks.filter(k => k !== blockKey(me, other));
+  } else if (a === 'mute' || a === 'unmute') {
+    const k = blockKey(me, other);
+    db.mutes = db.mutes.filter(x => x !== k);
+    if (a === 'mute') db.mutes.push(k);
   } else if (a === 'remove') {
     db.friends = db.friends.filter(k => k !== pairKey(me, other));
     db.messages = db.messages.filter(m => !((m.from === me && m.to === other) || (m.from === other && m.to === me)));
@@ -377,6 +415,72 @@ app.delete('/api/messages/:id', auth, (req, res) => {
   save();
   relay('msg:delete', m.to, { id });
   relay('msg:delete', m.from, { id });
+  res.json({ ok: true });
+});
+
+app.post('/api/messages/:id/react', auth, (req, res) => {
+  const m = db.messages.find(x => x.id === Number(req.params.id));
+  const emoji = String(req.body.emoji || '');
+  const u = req.user.username;
+  if (!m || (m.from !== u && m.to !== u) || !REACTIONS.includes(emoji)) return res.status(400).json({ error: 'bad_emoji' });
+  m.reactions = m.reactions || {};
+  const list = m.reactions[emoji] || [];
+  m.reactions[emoji] = list.includes(u) ? list.filter(x => x !== u) : [...list, u];
+  if (!m.reactions[emoji].length) delete m.reactions[emoji];
+  save();
+  relay('msg:update', m.to, m); relay('msg:update', m.from, m);
+  res.json(m);
+});
+
+// ===== القصص: تختفي بعد 24 ساعة =====
+const STORY_MS = 24 * 60 * 60 * 1000;
+function pruneStories() {
+  const before = db.stories.length;
+  db.stories = db.stories.filter(x => now() - x.time < STORY_MS);
+  if (db.stories.length !== before) save();
+}
+app.get('/api/stories', auth, (req, res) => {
+  pruneStories();
+  const me = req.user.username;
+  const groups = {};
+  for (const x of db.stories) {
+    if (x.author !== me && !areFriends(me, x.author)) continue;
+    (groups[x.author] = groups[x.author] || []).push(x);
+  }
+  res.json(Object.entries(groups)
+    .map(([u, items]) => ({ user: card(u), mine: u === me, items: items.sort((a, b) => a.time - b.time) }))
+    .sort((a, b) => Number(b.mine) - Number(a.mine)));
+});
+app.post('/api/stories', auth, upload.single('file'), storeMw, (req, res) => {
+  const text = String(req.body.text || '').trim().slice(0, 200);
+  const file = req.stored || null;
+  if (!text && !file) return res.status(400).json({ error: 'empty' });
+  pruneStories();
+  const x = { id: db.storyId++, author: req.user.username, text, file: file ? { url: file.url, type: file.type } : null, time: now() };
+  db.stories.push(x); save();
+  for (const f of friendsOf(req.user.username)) notify(f, { kind: 'story', text: `${req.user.name} نشر قصة جديدة` });
+  res.json(x);
+});
+app.delete('/api/stories/:id', auth, (req, res) => {
+  const id = Number(req.params.id);
+  const x = db.stories.find(y => y.id === id);
+  if (!x || x.author !== req.user.username) return res.status(403).json({ error: 'forbidden' });
+  db.stories = db.stories.filter(y => y.id !== id);
+  save();
+  res.json({ ok: true });
+});
+
+// ===== الإشعارات =====
+app.get('/api/notifications', auth, (req, res) => {
+  const me = req.user.username;
+  const items = db.notifications.filter(n => n.to === me).slice(-100).reverse();
+  res.json({ items, unread: db.notifications.filter(n => n.to === me && !n.read).length });
+});
+app.post('/api/notifications/read', auth, (req, res) => {
+  const me = req.user.username;
+  let changed = false;
+  for (const n of db.notifications) if (n.to === me && !n.read) { n.read = true; changed = true; }
+  if (changed) save();
   res.json({ ok: true });
 });
 
@@ -439,6 +543,21 @@ app.post('/api/posts/:id/comments', auth, (req, res) => {
   const text = String(req.body.text || '').trim().slice(0, 500);
   if (!p || !text) return res.status(400).json({ error: 'empty' });
   p.comments.push({ id: ++db.cmtId, name: req.user.name, author: req.user.username, text });
+  if (p.author !== req.user.username) notify(p.author, { kind: 'comment', text: `${req.user.name} علّق على منشورك` });
+  save(); broadcastPost('post:update', p); res.json(p);
+});
+
+const REACTIONS = ['❤️', '😂', '😮', '😢', '🔥', '👏'];
+app.post('/api/posts/:id/react', auth, (req, res) => {
+  const p = findPost(req.params.id);
+  const emoji = String(req.body.emoji || '');
+  const u = req.user.username;
+  if (!p || !REACTIONS.includes(emoji) || !canSee(p, u)) return res.status(400).json({ error: 'bad_emoji' });
+  p.reactions = p.reactions || {};
+  const list = p.reactions[emoji] || [];
+  p.reactions[emoji] = list.includes(u) ? list.filter(x => x !== u) : [...list, u];
+  if (!p.reactions[emoji].length) delete p.reactions[emoji];
+  if (p.author !== u && !list.includes(u)) notify(p.author, { kind: 'react', text: `${req.user.name} تفاعل ${emoji} مع منشورك` });
   save(); broadcastPost('post:update', p); res.json(p);
 });
 
@@ -586,6 +705,14 @@ app.post('/api/admin/users/:u/role', adminOnly, (req, res) => {
 });
 
 // ===== Socket.IO: الرسائل الفورية ومكالمات الفيديو =====
+const NOTIF_GO = { friend: 'friends', msg: 'chat', comment: 'feed', react: 'feed', story: 'feed' };
+function notify(to, payload) {
+  const n = { id: db.notifId++, to, kind: payload.kind, text: payload.text, from: payload.from || '', go: NOTIF_GO[payload.kind] || '', time: now(), read: false };
+  db.notifications.push(n);
+  if (db.notifications.length > 500) db.notifications = db.notifications.slice(-500);
+  save();
+  relay('notify', to, n);
+}
 function relay(ev, to, payload) {
   const s = online.get(clean(to));
   if (s) for (const id of s) io.to(id).emit(ev, payload);
@@ -607,13 +734,15 @@ io.on('connection', socket => {
   socket.on('msg:send', ({ to, text, type, file, replyTo } = {}) => {
     const t = clean(to), body = String(text || '').trim().slice(0, 2000);
     const kind = ['text', 'image', 'audio'].includes(type) ? type : 'text';
-    if (!db.users[t] || t === me || (!body && !file)) return;
+    if (!db.users[t] || t === me || (!body && !file) || isBlocked(me, t)) return;
     const m = { id: db.msgId++, from: me, to: t, text: body, type: kind, time: now() };
     if (file && isUpload(String(file.url || ''))) m.file = { url: String(file.url), name: String(file.name || '').slice(0, 120) };
     const r = replyTo && db.messages.find(x => x.id === Number(replyTo));
     if (r && ((r.from === me && r.to === t) || (r.from === t && r.to === me)))
       m.reply = { id: r.id, text: (r.text || (r.type === 'audio' ? 'رسالة صوتية' : 'صورة')).slice(0, 120) };
     db.messages.push(m); save();
+    if (!db.notifications.some(n => n.to === t && n.kind === 'msg' && !n.read && n.from === me))
+      notify(t, { kind: 'msg', from: me, text: `${db.users[me].name} أرسل لك رسالة` });
     relay('msg', t, m);
     relay('msg', me, m);
   });
