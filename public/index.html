@@ -38,6 +38,7 @@
   <header class="topbar">
     <h2 id="title"></h2>
     <div class="top-acts">
+      <button id="reels-btn" class="icon-btn glass-btn" aria-label="reels"><span data-ic="play"></span></button>
       <button id="bell" class="icon-btn glass-btn" aria-label="notifications"><span data-ic="bell"></span><i id="bell-badge" class="nbadge hidden"></i></button>
       <button id="refresh" class="icon-btn glass-btn" aria-label="refresh"><span data-ic="refresh"></span></button>
       <button id="gear" class="icon-btn glass-btn hidden" aria-label="settings"><span data-ic="gear"></span></button>
@@ -102,6 +103,15 @@
   <div class="layer-body" id="notifs-body"></div>
 </section>
 
+<section id="reels" class="layer">
+  <header class="layer-head glass">
+    <button class="icon-btn glass-btn back" data-close="reels" aria-label="back"><span data-ic="back"></span></button>
+    <b class="head-title" data-i18n="reels"></b>
+    <span style="width:40px"></span>
+  </header>
+  <div class="reels-wrap" id="reels-body"></div>
+</section>
+
 <!-- التعليقات -->
 <section id="comments" class="layer">
   <header class="layer-head glass">
@@ -160,6 +170,8 @@
   </div>
 </div>
 
+<div id="rpick" class="overlay hidden"><div class="rpicker big" id="rpick-list"></div></div>
+
 <div id="msg-menu" class="overlay hidden"></div>
 
 <div id="share" class="overlay hidden">
@@ -186,6 +198,7 @@
     <h3 style="margin-bottom:12px" data-i18n="newPost"></h3>
     <textarea id="post-text" rows="4" data-i18n-ph="whatsOnMind"></textarea>
     <input id="post-files" type="file" multiple accept="image/*,video/*,*/*">
+    <input id="post-link" placeholder="رابط فيديو من YouTube أو TikTok أو Instagram (اختياري)" autocomplete="off">
     <label class="muted" style="font-size:13px" data-i18n="visibility"></label>
     <select id="post-vis" class="sel" style="width:100%;padding:12px;margin-bottom:6px">
       <option value="public" data-i18n="vis_public"></option>

@@ -7,7 +7,7 @@ const REACT = ['❤️', '😂', '😮', '😢', '🔥', '👏'];
 const REASON_KEYS = ['spam', 'harass', 'violence', 'nudity', 'fake', 'other'];
 let reportTarget = null;
 const I18N = {
-ar:{e_upload_failed:'فشل رفع الملف، حاول مرة أخرى',noNotifs:'لا توجد إشعارات',notifsTitle:'الإشعارات',markRead:'تعليم الكل كمقروء',newStory:'قصة جديدة',myStory:'قصتي',storyText:'اكتب شيئاً (اختياري)',storyPublished:'تم نشر القصة، تختفي بعد 24 ساعة',confirmDelStory:'تبي تحذف هذه القصة؟',saveAll:'حفظ التغييرات',r_spam:'رسائل مزعجة أو إعلان',r_harass:'تنمّر أو إساءة',r_violence:'عنف أو تهديد',r_nudity:'محتوى غير لائق',r_fake:'حساب أو خبر مزيف',r_other:'سبب آخر',blockUser:'حظر',unblockUser:'إلغاء الحظر',muteUser:'كتم',unmuteUser:'إلغاء الكتم',firstName:'الاسم الأول',lastName:'اسم العائلة',changeAvatar:'تغيير الصورة',editProfile:'تعديل الملف الشخصي',changeEmail:'تغيير البريد الإلكتروني',newEmail:'البريد الجديد (Gmail)',emailChanged:'تم تغيير البريد. صار البريد القديم متاحاً لإنشاء حساب جديد.',email:'البريد',privacy:'الخصوصية',hideFriends:'إخفاء قائمة الأصدقاء',defVis:'الخصوصية الافتراضية للمنشورات',vis_public:'عام',vis_friends:'الأصدقاء فقط',vis_private:'خاص',visibility:'من يرى المنشور؟',reportTitle:'الإبلاغ عن مشكل أو الإبلاغ',reportPh:'اكتب المشكلة أو الملاحظة...',sendReport:'إرسال',reportSentOk:'تم إرسال بلاغك للإدارة، شكراً لك',install:'تثبيت التطبيق على الشاشة الرئيسية',installHint:'التثبيت غير متاح الآن في متصفحك. من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية».',shareWith:'مشاركة مع صديق',shared:'تمت المشاركة',noResults:'لا توجد نتائج',searchUsers:'بحث بالاسم أو اسم المستخدم',lastSeen:'آخر ظهور',followers:'متابعون',friendsHidden:'مخفي',postsLbl:'منشور',sendMsg:'مراسلة',newMsgFrom:'رسالة جديدة من',act_profile:'عدّل ملف حساب',e_email_taken:'هذا البريد مستخدم بالفعل',edited:'معدّلة',reply:'رد',copy:'نسخ',edit:'تعديل',comments:'التعليقات',viewAll:'عرض كل التعليقات',noComments:'لا توجد تعليقات بعد',typing:'يكتب...',photo:'صورة',voice:'رسالة صوتية',recording:'جارٍ التسجيل... اضغط للإرسال',editMsg:'تعديل الرسالة',save:'حفظ',ideas:'أفكار لتطوير Connect',ideasSub:'أفكار مقترحة للإصدارات القادمة.',tagline:'تواصل مع أصدقائك بالصور والملفات والمحادثات الخاصة',feed:'الرئيسية',friends:'الأصدقاء',chat:'الرسائل',profile:'حسابي',
+ar:{views:'مشاهدة',reels:'ريلز',noReels:'لا توجد ريلز بعد',e_upload_failed:'فشل رفع الملف، حاول مرة أخرى',noNotifs:'لا توجد إشعارات',notifsTitle:'الإشعارات',markRead:'تعليم الكل كمقروء',newStory:'قصة جديدة',myStory:'قصتي',storyText:'اكتب شيئاً (اختياري)',storyPublished:'تم نشر القصة، تختفي بعد 24 ساعة',confirmDelStory:'تبي تحذف هذه القصة؟',saveAll:'حفظ التغييرات',r_spam:'رسائل مزعجة أو إعلان',r_harass:'تنمّر أو إساءة',r_violence:'عنف أو تهديد',r_nudity:'محتوى غير لائق',r_fake:'حساب أو خبر مزيف',r_other:'سبب آخر',blockUser:'حظر',unblockUser:'إلغاء الحظر',muteUser:'كتم',unmuteUser:'إلغاء الكتم',firstName:'الاسم الأول',lastName:'اسم العائلة',changeAvatar:'تغيير الصورة',editProfile:'تعديل الملف الشخصي',changeEmail:'تغيير البريد الإلكتروني',newEmail:'البريد الجديد (Gmail)',emailChanged:'تم تغيير البريد. صار البريد القديم متاحاً لإنشاء حساب جديد.',email:'البريد',privacy:'الخصوصية',hideFriends:'إخفاء قائمة الأصدقاء',defVis:'الخصوصية الافتراضية للمنشورات',vis_public:'عام',vis_friends:'الأصدقاء فقط',vis_private:'خاص',visibility:'من يرى المنشور؟',reportTitle:'الإبلاغ عن مشكل أو الإبلاغ',reportPh:'اكتب المشكلة أو الملاحظة...',sendReport:'إرسال',reportSentOk:'تم إرسال بلاغك للإدارة، شكراً لك',install:'تثبيت التطبيق على الشاشة الرئيسية',installHint:'التثبيت غير متاح الآن في متصفحك. من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية».',shareWith:'مشاركة مع صديق',shared:'تمت المشاركة',noResults:'لا توجد نتائج',searchUsers:'بحث بالاسم أو اسم المستخدم',lastSeen:'آخر ظهور',followers:'متابعون',friendsHidden:'مخفي',postsLbl:'منشور',sendMsg:'مراسلة',newMsgFrom:'رسالة جديدة من',act_profile:'عدّل ملف حساب',e_email_taken:'هذا البريد مستخدم بالفعل',edited:'معدّلة',reply:'رد',copy:'نسخ',edit:'تعديل',comments:'التعليقات',viewAll:'عرض كل التعليقات',noComments:'لا توجد تعليقات بعد',typing:'يكتب...',photo:'صورة',voice:'رسالة صوتية',recording:'جارٍ التسجيل... اضغط للإرسال',editMsg:'تعديل الرسالة',save:'حفظ',ideas:'أفكار لتطوير Connect',ideasSub:'أفكار مقترحة للإصدارات القادمة.',tagline:'تواصل مع أصدقائك بالصور والملفات والمحادثات الخاصة',feed:'الرئيسية',friends:'الأصدقاء',chat:'الرسائل',profile:'حسابي',
 login:'دخول',signUp:'إنشاء الحساب',toRegister:'ليس لديك حساب؟ سجّل بالجيميل',haveAccount:'عندي حساب بالفعل',loginId:'اسم المستخدم أو الجيميل',password:'كلمة السر',username:'اسم المستخدم',name:'الاسم',
 newPost:'منشور جديد',whatsOnMind:'ماذا تفكر؟',publish:'نشر',cancel:'إلغاء',like:'إعجاب',comment:'تعليق',share:'مشاركة',writeComment:'اكتب تعليقك...',delete:'حذف',deletePost:'حذف المنشور',noPosts:'لا توجد منشورات بعد',
 confirmDelPost:'تبي تحذف هذا المنشور؟',confirmDelMsg:'تبي تحذف هذه الرسالة؟',reportReason:'سبب البلاغ:',reportSent:'تم إرسال البلاغ للإدارة',reportedBy:'بلاغ من',reason:'السبب',dismiss:'تجاهل',
@@ -27,7 +27,7 @@ e_bad_username:'اسم المستخدم: حروف إنجليزية وأرقام 
 e_bad_name:'اكتب اسمك',e_username_taken:'اسم المستخدم أو الجيميل مستخدم سابقاً',e_wrong_login:'البيانات غير صحيحة',e_forbidden:'ليس لديك صلاحية',e_self:'لا يمكنك تنفيذ هذا على حسابك',
 e_bad_user:'مستخدم غير صالح',e_empty:'اكتب نصاً أو أرفق ملفاً',e_generic:'حدث خطأ، حاول مرة أخرى',e_not_found:'غير موجود',e_login:'سجّل دخولك من جديد',
 e_suspended:'هذا الحساب معطّل',e_wrong_old:'كلمة السر الحالية غير صحيحة',e_bad_admin_key:'مفتاح الإدارة غير صحيح',e_admin_disabled:'لوحة الإدارة غير مفعّلة (أضف ADMIN_KEY)'},
-en:{e_upload_failed:'File upload failed, please try again',noNotifs:'No notifications',notifsTitle:'Notifications',markRead:'Mark all as read',newStory:'New story',myStory:'My story',storyText:'Write something (optional)',storyPublished:'Story published, it disappears after 24 hours',confirmDelStory:'Delete this story?',saveAll:'Save changes',r_spam:'Spam or ads',r_harass:'Harassment or abuse',r_violence:'Violence or threats',r_nudity:'Inappropriate content',r_fake:'Fake account or news',r_other:'Other reason',blockUser:'Block',unblockUser:'Unblock',muteUser:'Mute',unmuteUser:'Unmute',firstName:'First name',lastName:'Last name',changeAvatar:'Change photo',editProfile:'Edit profile',changeEmail:'Change email',newEmail:'New email (Gmail)',emailChanged:'Email changed. The old address is now free for a new account.',email:'Email',privacy:'Privacy',hideFriends:'Hide friends list',defVis:'Default post visibility',vis_public:'Public',vis_friends:'Friends only',vis_private:'Private',visibility:'Who can see this post?',reportTitle:'Report a problem',reportPh:'Describe the problem or feedback...',sendReport:'Send',reportSentOk:'Your report was sent to the admins, thank you',install:'Install app on home screen',installHint:'Install is not available in this browser now. Use the browser menu and choose "Add to Home screen".',shareWith:'Share with a friend',shared:'Shared',noResults:'No results',searchUsers:'Search by name or username',lastSeen:'Last seen',followers:'Followers',friendsHidden:'Hidden',postsLbl:'Posts',sendMsg:'Message',newMsgFrom:'New message from',act_profile:'edited a profile',e_email_taken:'This email is already in use',edited:'edited',reply:'Reply',copy:'Copy',edit:'Edit',comments:'Comments',viewAll:'View all comments',noComments:'No comments yet',typing:'typing...',photo:'Photo',voice:'Voice message',recording:'Recording... tap to send',editMsg:'Edit message',save:'Save',ideas:'Ideas to improve Connect',ideasSub:'Suggested features for the next versions.',tagline:'Connect with friends through photos, files and private chats',feed:'Home',friends:'Friends',chat:'Messages',profile:'Profile',
+en:{views:'views',reels:'Reels',noReels:'No reels yet',e_upload_failed:'File upload failed, please try again',noNotifs:'No notifications',notifsTitle:'Notifications',markRead:'Mark all as read',newStory:'New story',myStory:'My story',storyText:'Write something (optional)',storyPublished:'Story published, it disappears after 24 hours',confirmDelStory:'Delete this story?',saveAll:'Save changes',r_spam:'Spam or ads',r_harass:'Harassment or abuse',r_violence:'Violence or threats',r_nudity:'Inappropriate content',r_fake:'Fake account or news',r_other:'Other reason',blockUser:'Block',unblockUser:'Unblock',muteUser:'Mute',unmuteUser:'Unmute',firstName:'First name',lastName:'Last name',changeAvatar:'Change photo',editProfile:'Edit profile',changeEmail:'Change email',newEmail:'New email (Gmail)',emailChanged:'Email changed. The old address is now free for a new account.',email:'Email',privacy:'Privacy',hideFriends:'Hide friends list',defVis:'Default post visibility',vis_public:'Public',vis_friends:'Friends only',vis_private:'Private',visibility:'Who can see this post?',reportTitle:'Report a problem',reportPh:'Describe the problem or feedback...',sendReport:'Send',reportSentOk:'Your report was sent to the admins, thank you',install:'Install app on home screen',installHint:'Install is not available in this browser now. Use the browser menu and choose "Add to Home screen".',shareWith:'Share with a friend',shared:'Shared',noResults:'No results',searchUsers:'Search by name or username',lastSeen:'Last seen',followers:'Followers',friendsHidden:'Hidden',postsLbl:'Posts',sendMsg:'Message',newMsgFrom:'New message from',act_profile:'edited a profile',e_email_taken:'This email is already in use',edited:'edited',reply:'Reply',copy:'Copy',edit:'Edit',comments:'Comments',viewAll:'View all comments',noComments:'No comments yet',typing:'typing...',photo:'Photo',voice:'Voice message',recording:'Recording... tap to send',editMsg:'Edit message',save:'Save',ideas:'Ideas to improve Connect',ideasSub:'Suggested features for the next versions.',tagline:'Connect with friends through photos, files and private chats',feed:'Home',friends:'Friends',chat:'Messages',profile:'Profile',
 login:'Log in',signUp:'Create account',toRegister:'No account? Sign up with Gmail',haveAccount:'I already have an account',loginId:'Username or Gmail',password:'Password',username:'Username',name:'Name',
 newPost:'New post',whatsOnMind:"What's on your mind?",publish:'Post',cancel:'Cancel',like:'Like',comment:'Comment',share:'Share',writeComment:'Write a comment...',delete:'Delete',deletePost:'Delete post',noPosts:'No posts yet',
 confirmDelPost:'Delete this post?',confirmDelMsg:'Delete this message?',reportReason:'Reason for report:',reportSent:'Report sent to admins',reportedBy:'Reported by',reason:'Reason',dismiss:'Dismiss',
@@ -80,6 +80,7 @@ const P = {
   download:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
   eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  play:'<path d="M7 5v14l12-7z"/>',
   refresh:'<path d="M20 12a8 8 0 1 1-2.35-5.65M20 4v5h-5"/>',
   reply:'<path d="M9 15 4 10l5-5M4 10h10a6 6 0 0 1 6 6v2"/>',
   copy:'<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
@@ -183,17 +184,31 @@ async function startApp() {
   $('app').classList.remove('hidden');
   socket = io({ auth: { token } });
   socket.on('presence', async list => { online = new Set(list); await loadUsers(); renderView(); setTyping(false); });
-  socket.on('post:new', p => { posts.unshift(p); if (view === 'feed') renderFeed(); });
-  socket.on('post:update', p => {
-    const i = posts.findIndex(x => x.id === p.id);
-    if (i > -1) posts[i] = p; else posts.unshift(p);
-    if (view === 'feed') renderFeed();
-    if (commentsPostId === p.id && $('comments').classList.contains('open')) paintComments();
+  socket.on('post:new', p => {
+    if (posts.some(x => x.id === p.id)) return;
+    posts.unshift(p);
+    if (view !== 'feed') return;
+    const feed = $('feed');
+    if (!feed.querySelector('article')) return renderFeed();
+    const wrap = document.createElement('div');
+    wrap.innerHTML = postHTML(p);
+    const bar = feed.querySelector('.stories');
+    feed.insertBefore(wrap.firstElementChild, bar ? bar.nextSibling : feed.firstChild);
   });
-  socket.on('post:delete', id => { posts = posts.filter(p => p.id !== id); if (view === 'feed') renderFeed(); });
+  socket.on('post:update', p => paintPost(p));
+  socket.on('post:delete', id => {
+    posts = posts.filter(p => p.id !== id);
+    document.querySelector(`article[data-pid="${id}"]`)?.remove();
+  });
+  socket.on('msg:seen', ({ by }) => {
+    if (by !== chatWith) return;
+    for (const m of MSGS) if (m.from === me.username && m.to === by && !(m.readBy || []).includes(by)) m.readBy = [...(m.readBy || []), by];
+    renderSeen();
+  });
   socket.on('msg', async m => {
     if (m.to === me.username && m.from !== chatWith && !(me.mutes || []).includes(m.from)) notifyMsg(m);
-    if (chatWith && (m.from === chatWith || m.to === chatWith)) paint(m, true);
+    if (chatWith && m.from === chatWith) markRead(chatWith);
+    if (chatWith && (m.from === chatWith || m.to === chatWith)) paint(m);
     if (view === 'chat') { await loadChats(); if (!chatWith) renderChats(); }
   });
   socket.on('msg:update', m => {
@@ -284,29 +299,62 @@ function fileHTML(f) {
   if (f.type.startsWith('video/')) return `<video class="media" src="${esc(f.url)}" controls playsinline></video>`;
   return `<a class="file" href="${esc(f.url)}" download="${esc(f.name)}">📎 ${esc(f.name)}</a>`;
 }
+function reactRow(kind, id, rx, picker = true) {
+  const chips = Object.entries(rx || {}).map(([e, us]) =>
+    `<button class="rchip ${us.includes(me.username) ? 'mine' : ''}" onclick="event.stopPropagation();react('${kind}',${id},'${e}')"><span>${e}</span>${us.length > 1 ? `<b>${us.length}</b>` : ''}</button>`).join('');
+  const pick = picker ? `<details class="rpick"><summary>😊</summary><div class="rpicker">${REACT.map(e => `<button onclick="event.stopPropagation();react('${kind}',${id},'${e}')">${e}</button>`).join('')}</div></details>` : '';
+  return `<div class="rx" onclick="event.stopPropagation()"><div class="rchips">${chips}</div>${pick}</div>`;
+}
+function postHTML(p) {
+  const canDel = p.author === me.username || me.role === 'admin';
+  const rx = p.reactions || {};
+  const total = Object.values(rx).reduce((s, us) => s + us.length, 0);
+  const myEmoji = Object.keys(rx).find(e => rx[e].includes(me.username));
+  const embed = p.embed ? `<div class="embed"><iframe src="${esc(p.embed.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>` : '';
+  return `<article class="card" data-pid="${p.id}">
+    <div class="post-head">
+      <div class="avatar">${avInner(p.name, avOf(p.author)?.avatar)}</div>
+      <div style="flex:1;min-width:0;cursor:pointer" onclick="openUser('${esc(p.author)}')"><b>${esc(p.name)}</b><small>@${esc(p.author)}</small></div>
+      ${canDel ? `<button class="icon-btn glass-btn" onclick="delPost(${p.id})" aria-label="delete">${ic('trash')}</button>` : ''}
+      ${p.author !== me.username ? `<button class="icon-btn glass-btn" onclick="reportPost(${p.id})" aria-label="report">${ic('flag')}</button>` : ''}
+    </div>
+    ${p.text ? `<p>${esc(p.text)}</p>` : ''}
+    ${p.files.map(fileHTML).join('')}${embed}
+    <div class="actions">
+      <button class="lk ${myEmoji ? 'liked' : ''}" onpointerdown="lkDown(${p.id})" onpointerup="lkUp(${p.id})" onpointercancel="lkCancel()" onpointerleave="lkCancel()">${myEmoji ? `<span class="lkem">${myEmoji}</span>` : ic('heart')}<span>${total} ${t('like')}</span></button>
+      <button onclick="commentPost(${p.id})">${ic('comment')}<span>${p.comments.length} ${t('comment')}</span></button>
+      <button onclick="sharePost(${p.id})">${ic('share')}<span>${p.shares} ${t('share')}</span></button>
+    </div>
+    ${reactRow('post', p.id, rx, false)}
+    <small class="muted vw">${(p.views || []).length} ${t('views')}</small>
+    <div class="cmts">${p.comments.slice(-2).map(c => `<div class="cmt"><b>${esc(c.name)}</b> ${esc(c.text)}</div>`).join('')}${p.comments.length > 2 ? `<button class="more" onclick="commentPost(${p.id})">${t('viewAll')}</button>` : ''}</div>
+  </article>`;
+}
 function renderFeed() {
-  $('feed').innerHTML = storiesBar() + (posts.length ? posts.map(p => {
-    const canDel = p.author === me.username || me.role === 'admin';
-    const liked = p.likes.includes(me.username);
-    return `<article class="card">
-      <div class="post-head">
-        <div class="avatar">${avInner(p.name, avOf(p.author)?.avatar)}</div>
-        <div style="flex:1;min-width:0;cursor:pointer" onclick="openUser('${esc(p.author)}')"><b>${esc(p.name)}</b><small>@${esc(p.author)}</small></div>
-        ${canDel ? `<button class="icon-btn glass-btn" onclick="delPost(${p.id})" aria-label="delete">${ic('trash')}</button>` : ''}
-        ${p.author !== me.username ? `<button class="icon-btn glass-btn" onclick="reportPost(${p.id})" aria-label="report">${ic('flag')}</button>` : ''}
-      </div>
-      ${p.text ? `<p>${esc(p.text)}</p>` : ''}
-      ${p.files.map(fileHTML).join('')}
-      <div class="actions">
-        <button class="${liked ? 'liked' : ''}" onclick="likePost(${p.id})">${ic('heart')}<span>${p.likes.length} ${t('like')}</span></button>
-        <button onclick="commentPost(${p.id})">${ic('comment')}<span>${p.comments.length} ${t('comment')}</span></button>
-        <button onclick="sharePost(${p.id})">${ic('share')}<span>${p.shares} ${t('share')}</span></button>
-      </div>
-      ${reactRow('post', p.id, p.reactions)}
-      ${p.comments.slice(-2).map(c => `<div class="cmt"><b>${esc(c.name)}</b> ${esc(c.text)}</div>`).join('')}
-      ${p.comments.length > 2 ? `<button class="more" onclick="commentPost(${p.id})">${t('viewAll')}</button>` : ''}
-    </article>`;
-  }).join('') : `<p class="empty">${t('noPosts')}</p>`);
+  $('feed').innerHTML = storiesBar() + (posts.length ? posts.map(postHTML).join('') : `<p class="empty">${t('noPosts')}</p>`);
+}
+// تحديث جزئي: لا نعيد بناء المنشور كله حتى لا تتوقف الفيديوهات
+function paintPost(p) {
+  const i = posts.findIndex(x => x.id === p.id);
+  if (i > -1) posts[i] = p; else posts.unshift(p);
+  const el = document.querySelector(`article[data-pid="${p.id}"]`);
+  if (el) {
+    const fresh = document.createElement('div');
+    fresh.innerHTML = postHTML(p);
+    for (const sel of ['.actions', '.rx', '.vw', '.cmts']) {
+      const oldN = el.querySelector(sel), newN = fresh.querySelector(sel);
+      if (oldN && newN) oldN.replaceWith(newN);
+    }
+  } else if (view === 'feed') renderFeed();
+  if (commentsPostId === p.id && $('comments').classList.contains('open')) paintComments();
+}
+let lkTimer = null, lkFired = false;
+window.lkDown = id => { lkFired = false; clearTimeout(lkTimer); lkTimer = setTimeout(() => { lkFired = true; openPicker('post', id); }, 450); };
+window.lkUp = id => { clearTimeout(lkTimer); if (!lkFired) run(() => api(`/api/posts/${id}/like`, { method: 'POST' })); };
+window.lkCancel = () => clearTimeout(lkTimer);
+function openPicker(kind, id) {
+  $('rpick-list').innerHTML = REACT.map(e => `<button onclick="closeOverlay('rpick');react('${kind}',${id},'${e}')">${e}</button>`).join('');
+  openOverlay('rpick');
 }
 window.likePost = id => run(() => api(`/api/posts/${id}/like`, { method: 'POST' }));
 
@@ -342,6 +390,8 @@ $('publish').onclick = () => run(async () => {
   const fd = new FormData();
   fd.append('text', $('post-text').value);
   fd.append('vis', $('post-vis').value);
+  fd.append('embed', $('post-link').value.trim());
+  $('post-link').value = '';
   [...$('post-files').files].forEach(f => fd.append('files', f));
   await api('/api/posts', { method: 'POST', body: fd });
   $('post-text').value = ''; $('post-files').value = '';
@@ -404,6 +454,28 @@ async function drawChat(u) {
   $('messages').innerHTML = '';
   MSGS.forEach(m => $('messages').appendChild(msgEl(m)));
   $('messages').scrollTop = 1e9;
+  markRead(u);
+  renderSeen();
+}
+function markRead(u) { api('/api/messages/read', { method: 'POST', body: { with: u } }).catch(() => {}); }
+function renderSeen() {
+  document.querySelectorAll('.seenrow').forEach(e => e.remove());
+  if (!chatWith) return;
+  let last = null;
+  for (const m of MSGS) if (m.from === me.username && (m.readBy || []).includes(chatWith)) last = m;
+  const el = last && document.querySelector(`[data-id="${last.id}"]`);
+  if (!el) return;
+  const av = avOf(chatWith)?.avatar;
+  const row = document.createElement('div');
+  row.className = 'seenrow';
+  row.innerHTML = av ? `<img class="seen-av" src="${esc(av)}" alt="">` : `<span class="seen-av">${esc((chatWith || '?')[0])}</span>`;
+  el.after(row);
+}
+function paint(m) {
+  if (!MSGS.some(x => x.id === m.id)) MSGS.push(m);
+  $('messages').appendChild(msgEl(m));
+  renderSeen();
+  $('messages').scrollTo({ top: 1e9, behavior: 'smooth' });
 }
 function setTyping(on) {
   const s = $('chat-status');
@@ -431,11 +503,6 @@ function msgEl(m) {
   d.innerHTML = h;
   d.addEventListener('click', e => { if (!e.target.closest('audio')) openMsgMenu(m); });
   return d;
-}
-function paint(m) {
-  if (!MSGS.some(x => x.id === m.id)) MSGS.push(m);
-  $('messages').appendChild(msgEl(m));
-  $('messages').scrollTo({ top: 1e9, behavior: 'smooth' });
 }
 function setReply(m) {
   replyTo = m;
@@ -708,6 +775,7 @@ function reportsList() {
       <div class="row-actions" style="justify-content:flex-start">
         <button class="chip" onclick="resolveReport(${r.id},'dismiss')">${t('dismiss')}</button>
         <button class="danger" onclick="resolveReport(${r.id},'delete')">${t('deletePost')}</button>
+        <button class="chip" onclick="deleteReport(${r.id})">${t('delete')}</button>
       </div>
     </div>`).join('');
 }
@@ -911,12 +979,6 @@ $('share-close').onclick = () => closeOverlay('share');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 
 // ===== الإصدار 17: تفاعلات، إبلاغ بأسباب، حظر وكتم، إشعارات =====
-function reactRow(kind, id, rx, picker = true) {
-  const chips = Object.entries(rx || {}).map(([e, us]) =>
-    `<button class="rchip ${us.includes(me.username) ? 'mine' : ''}" onclick="event.stopPropagation();react('${kind}',${id},'${e}')"><span>${e}</span>${us.length > 1 ? `<b>${us.length}</b>` : ''}</button>`).join('');
-  const pick = picker ? `<details class="rpick"><summary>😊</summary><div class="rpicker">${REACT.map(e => `<button onclick="event.stopPropagation();react('${kind}',${id},'${e}')">${e}</button>`).join('')}</div></details>` : '';
-  return `<div class="rx" onclick="event.stopPropagation()"><div class="rchips">${chips}</div>${pick}</div>`;
-}
 window.react = (kind, id, emoji) => run(() => api(`/api/${kind === 'post' ? 'posts' : 'messages'}/${id}/react`, { method: 'POST', body: { emoji } }));
 window.openUser = async u => {
   const d = await api(`/api/users/${encodeURIComponent(u)}`);
@@ -1077,3 +1139,42 @@ window.openNotif = id => {
   return showView('feed');
 };
 $('bell').onclick = () => openNotifs();
+
+// ===== الإصدار 21: الريلز، المشاهدات، المشغّل الواحد، إيصال القراءة =====
+let VIEWED = new Set();
+document.addEventListener('play', e => {
+  if (e.target.tagName !== 'VIDEO') return;
+  document.querySelectorAll('video').forEach(v => { if (v !== e.target) v.pause(); });
+  const el = e.target.closest('[data-pid],[data-rid]');
+  const id = el && (el.dataset.pid || el.dataset.rid);
+  if (id && !VIEWED.has(id)) {
+    VIEWED.add(id);
+    api(`/api/posts/${id}/view`, { method: 'POST' }).catch(() => {});
+  }
+}, true);
+window.openReels = async () => {
+  const items = await api('/api/reels').catch(() => []);
+  $('reels-body').innerHTML = items.length ? items.map(reelHTML).join('') : `<p class="empty">${t('noReels')}</p>`;
+  openLayer('reels');
+};
+function reelHTML(p) {
+  const media = p.embed
+    ? `<iframe src="${esc(p.embed.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`
+    : `<video src="${esc((p.files.find(f => f.type && f.type.startsWith('video/')) || {}).url || '')}" loop playsinline controls preload="metadata"></video>`;
+  const mine = (p.likes || []).includes(me.username);
+  return `<section class="reel" data-rid="${p.id}">
+    <div class="reel-media">${media}</div>
+    <div class="reel-info"><b>${esc(p.name)}</b> <small>@${esc(p.author)}</small><p>${esc(p.text || '')}</p><small>${(p.views || []).length} ${t('views')}</small></div>
+    <div class="reel-side"><button class="${mine ? 'liked' : ''}" onclick="likePost(${p.id})">${ic('heart')}<span>${(p.likes || []).length}</span></button></div>
+  </section>`;
+}
+document.querySelector('#reels [data-close]').addEventListener('click', () => {
+  document.querySelectorAll('#reels video').forEach(v => v.pause());
+});
+$('reels-btn').onclick = () => openReels();
+$('rpick').onclick = e => { if (e.target.id === 'rpick') closeOverlay('rpick'); };
+window.deleteReport = id => run(async () => {
+  await api(`/api/admin/reports/${id}`, { method: 'DELETE' });
+  await loadAdmin();
+  renderAdmin();
+});
