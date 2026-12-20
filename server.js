@@ -5,31 +5,134 @@ const fs = require('fs');
 const crypto = require('crypto');
 const multer = require('multer');
 const { Server } = require('socket.io');
+const { Pool } = require('pg');
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-const DATA = process.env.DATA_FILE || path.join(__dirname, 'data.json');
-const UP = path.join(__dirname, 'uploads');
-fs.mkdirSync(UP, { recursive: true });
+
+if (!process.env.DATABASE_URL || !process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
+  console.error('Missing DATABASE_URL or CLOUDINARY_* variables. Add them in Render > Environment.');
+  process.exit(1);
+}
+// Neon يتطلب SSL. الشهادات موثوقة، لذلك نتحقق منها.
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.PGSSL === 'false' ? false : { rejectUnauthorized: true },
+  max: 5,
+});
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { maxHttpBufferSize: 1e7 });
-const upload = multer({ dest: UP, limits: { fileSize: 50 * 1024 * 1024 } });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
 
-// قاعدة البيانات: ملف JSON محفوظ على القرص
-let db = { users: {}, sessions: {}, posts: [], messages: [], friends: [], requests: [], codes: {}, postId: 1, msgId: 1 };
-try { Object.assign(db, JSON.parse(fs.readFileSync(DATA, 'utf8'))); } catch {}
-db.logs ||= []; db.reports ||= []; db.logId ||= 1; db.reportId ||= 1;
-db.feedback ||= []; db.feedbackId ||= 1;
-let saveT = null;
+// الحالة تُحمّل من PostgreSQL عند التشغيل، وتُحفظ فيه بعد كل تغيير
+const db = {
+  users: {}, sessions: {}, posts: [], messages: [], friends: [], requests: [],
+  reports: [], feedback: [], logs: [],
+  postId: 1, msgId: 1, logId: 1, reportId: 1, feedbackId: 1, cmtId: 0,
+};
+const TABLES = ['users', 'sessions', 'posts', 'messages', 'friends', 'requests', 'reports', 'feedback', 'logs', 'meta'];
+
+async function loadAll() {
+  const rows = async t => (await pool.query(`SELECT k, data FROM ${t}`)).rows;
+  const byId = (a, b) => a.id - b.id;
+  for (const r of await rows('users')) db.users[r.k] = r.data;
+  for (const r of await rows('sessions')) db.sessions[r.k] = r.data;
+  db.posts = (await rows('posts')).map(r => r.data).sort(byId);
+  db.messages = (await rows('messages')).map(r => r.data).sort(byId);
+  db.friends = (await rows('friends')).map(r => r.k);
+  db.requests = (await rows('requests')).map(r => r.data);
+  db.reports = (await rows('reports')).map(r => r.data).sort(byId);
+  db.feedback = (await rows('feedback')).map(r => r.data).sort(byId);
+  db.logs = (await rows('logs')).map(r => r.data).sort(byId);
+  const meta = (await rows('meta')).find(r => r.k === 'counters');
+  if (meta) Object.assign(db, meta.data);
+}
+
+// المزامنة: نقارن الحالة الحالية بآخر نسخة محفوظة، ونكتب الفرق فقط داخل معاملة واحدة
+const snap = {};
+function entriesOf() {
+  return {
+    users: Object.entries(db.users),
+    sessions: Object.entries(db.sessions),
+    posts: db.posts.map(p => [String(p.id), p]),
+    messages: db.messages.map(m => [String(m.id), m]),
+    friends: db.friends.map(k => [k, true]),
+    requests: db.requests.map(r => [`${r.from}|${r.to}`, r]),
+    reports: db.reports.map(r => [String(r.id), r]),
+    feedback: db.feedback.map(f => [String(f.id), f]),
+    logs: db.logs.map(l => [String(l.id), l]),
+    meta: [['counters', { postId: db.postId, msgId: db.msgId, logId: db.logId, reportId: db.reportId, feedbackId: db.feedbackId, cmtId: db.cmtId }]],
+  };
+}
+async function syncTable(client, table, entries) {
+  const cur = new Map(entries.map(([k, v]) => [k, JSON.stringify(v)]));
+  const prev = snap[table] || new Map();
+  for (const [k, json] of cur) {
+    if (prev.get(k) !== json)
+      await client.query(`INSERT INTO ${table} (k, data) VALUES ($1, $2::jsonb) ON CONFLICT (k) DO UPDATE SET data = EXCLUDED.data`, [k, json]);
+  }
+  const gone = [...prev.keys()].filter(k => !cur.has(k));
+  if (gone.length) await client.query(`DELETE FROM ${table} WHERE k = ANY($1::text[])`, [gone]);
+  return cur;
+}
+async function flush() {
+  const e = entriesOf();
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const next = {};
+    for (const t of Object.keys(e)) next[t] = await syncTable(client, t, e[t]);
+    await client.query('COMMIT');
+    Object.assign(snap, next);
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+let saveT = null, chain = Promise.resolve();
 function save() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
-    fs.writeFileSync(DATA + '.tmp', JSON.stringify(db));
-    fs.renameSync(DATA + '.tmp', DATA);
+    chain = chain.then(flush).catch(err => console.error('save failed:', err.message));
   }, 150);
 }
+
+// ===== الملفات: تُرفع إلى Cloudinary (خطة مجانية بدون بطاقة)، ونحفظ الرابط الآمن =====
+const CLD = { cloud: process.env.CLOUDINARY_CLOUD_NAME, key: process.env.CLOUDINARY_API_KEY, secret: process.env.CLOUDINARY_API_SECRET };
+const isUpload = u => u.startsWith('/uploads/') || u.startsWith('https://res.cloudinary.com/');
+async function storeFile(f) {
+  const ts = Math.floor(Date.now() / 1000);
+  const signature = crypto.createHash('sha1').update(`timestamp=${ts}${CLD.secret}`).digest('hex');
+  const form = new FormData();
+  form.append('file', new Blob([f.buffer], { type: f.mimetype || 'application/octet-stream' }), f.originalname || 'file');
+  form.append('api_key', CLD.key);
+  form.append('timestamp', String(ts));
+  form.append('signature', signature);
+  const r = await fetch(`https://api.cloudinary.com/v1_1/${CLD.cloud}/auto/upload`, { method: 'POST', body: form });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || !data.secure_url) throw new Error('cloudinary upload failed: ' + ((data.error && data.error.message) || r.status));
+  return { url: data.secure_url, name: String(f.originalname || '').slice(0, 120), type: f.mimetype || '' };
+}
+// يحوّل الملفات المرفوعة إلى Cloudinary قبل وصولها للمسار
+const storeMw = async (req, res, next) => {
+  try {
+    if (req.file) req.stored = await storeFile(req.file);
+    if (req.files) req.stored = await Promise.all(req.files.map(storeFile));
+    next();
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).json({ error: 'generic' });
+  }
+};
+
+const wrap = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(err => {
+  console.error(err);
+  if (!res.headersSent) res.status(500).json({ error: 'generic' });
+});
 
 const online = new Map(); // username -> Set(socketId)
 const now = () => Date.now();
@@ -83,9 +186,28 @@ function adminOnly(req, res, next) {
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
-app.use('/uploads', express.static(UP));
 
-// ===== التسجيل وتأكيد الجيميل =====
+// ===== فحص الاتصال: افتح /api/health في المتصفح للتأكد من ربط Neon وCloudinary =====
+app.get('/api/health', wrap(async (req, res) => {
+  let database = 'error';
+  let tables = false;
+  try {
+    await pool.query('SELECT 1');
+    database = 'connected';
+    const r = await pool.query("SELECT to_regclass('public.users') AS t");
+    tables = !!r.rows[0].t;
+  } catch (err) {
+    console.error('health db check failed:', err.message);
+  }
+  res.json({
+    ok: database === 'connected' && tables,
+    database,
+    tables: tables ? 'ready' : 'missing',
+    cloudinary: CLD.cloud && CLD.key && CLD.secret ? 'configured' : 'missing',
+  });
+}));
+
+// ===== التسجيل وتسجيل الدخول =====
 app.post('/api/register', (req, res) => {
   const username = clean(req.body.username);
   const email = clean(req.body.email);
@@ -103,7 +225,6 @@ app.post('/api/register', (req, res) => {
   res.json({ token: makeSession(username), user: fullUser(db.users[username]) });
 });
 
-// ===== تسجيل الدخول =====
 app.post('/api/login', (req, res) => {
   const id = clean(req.body.login);
   const u = db.users[id] || findByEmail(id);
@@ -124,7 +245,7 @@ app.get('/api/me', auth, (req, res) => res.json(fullUser(req.user)));
 app.put('/api/me', auth, (req, res) => {
   req.user.name = String(req.body.name || req.user.name).trim().slice(0, 40) || req.user.name;
   req.user.bio = String(req.body.bio || '').slice(0, 300);
-  if (typeof req.body.avatar === 'string' && (req.body.avatar === '' || req.body.avatar.startsWith('/uploads/'))) req.user.avatar = req.body.avatar.slice(0, 200);
+  if (typeof req.body.avatar === 'string' && (req.body.avatar === '' || isUpload(req.body.avatar))) req.user.avatar = req.body.avatar.slice(0, 200);
   save();
   res.json(fullUser(req.user));
 });
@@ -259,9 +380,9 @@ app.delete('/api/messages/:id', auth, (req, res) => {
   res.json({ ok: true });
 });
 
-app.post('/api/chat/upload', auth, upload.single('file'), (req, res) => {
+app.post('/api/chat/upload', auth, upload.single('file'), storeMw, (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'empty' });
-  res.json({ url: '/uploads/' + req.file.filename, name: req.file.originalname, type: req.file.mimetype });
+  res.json(req.stored);
 });
 
 app.put('/api/messages/:id', auth, (req, res) => {
@@ -283,9 +404,9 @@ const broadcastPost = (ev, p) => { for (const u of online.keys()) if (canSee(p, 
 
 app.get('/api/posts', auth, (req, res) => res.json([...db.posts].filter(p => canSee(p, req.user.username)).reverse()));
 
-app.post('/api/posts', auth, upload.array('files', 10), (req, res) => {
+app.post('/api/posts', auth, upload.array('files', 10), storeMw, (req, res) => {
   const text = String(req.body.text || '').slice(0, 2000);
-  const files = (req.files || []).map(f => ({ url: '/uploads/' + f.filename, name: f.originalname, type: f.mimetype }));
+  const files = req.stored || [];
   if (!text && !files.length) return res.status(400).json({ error: 'empty' });
   const p = { id: db.postId++, author: req.user.username, name: req.user.name, text, files, vis: ['public', 'friends', 'private'].includes(req.body.vis) ? req.body.vis : 'public',
     likes: [], comments: [], shares: 0, time: now() };
@@ -317,7 +438,7 @@ app.post('/api/posts/:id/comments', auth, (req, res) => {
   const p = findPost(req.params.id);
   const text = String(req.body.text || '').trim().slice(0, 500);
   if (!p || !text) return res.status(400).json({ error: 'empty' });
-  p.comments.push({ id: db.cmtId = (db.cmtId || 0) + 1, name: req.user.name, author: req.user.username, text });
+  p.comments.push({ id: ++db.cmtId, name: req.user.name, author: req.user.username, text });
   save(); broadcastPost('post:update', p); res.json(p);
 });
 
@@ -488,7 +609,7 @@ io.on('connection', socket => {
     const kind = ['text', 'image', 'audio'].includes(type) ? type : 'text';
     if (!db.users[t] || t === me || (!body && !file)) return;
     const m = { id: db.msgId++, from: me, to: t, text: body, type: kind, time: now() };
-    if (file && String(file.url || '').startsWith('/uploads/')) m.file = { url: String(file.url), name: String(file.name || '').slice(0, 120) };
+    if (file && isUpload(String(file.url || ''))) m.file = { url: String(file.url), name: String(file.name || '').slice(0, 120) };
     const r = replyTo && db.messages.find(x => x.id === Number(replyTo));
     if (r && ((r.from === me && r.to === t) || (r.from === t && r.to === me)))
       m.reply = { id: r.id, text: (r.text || (r.type === 'audio' ? 'رسالة صوتية' : 'صورة')).slice(0, 120) };
@@ -510,4 +631,21 @@ io.on('connection', socket => {
   });
 });
 
-server.listen(PORT, () => console.log('Connect running on port ' + PORT));
+async function init() {
+  for (const t of TABLES)
+    await pool.query(`CREATE TABLE IF NOT EXISTS ${t} (k TEXT PRIMARY KEY, data JSONB NOT NULL)`);
+  await loadAll();
+  // نعتبر الحالة المحمّلة محفوظة بالفعل حتى لا نعيد كتابتها عند التشغيل
+  const e = entriesOf();
+  for (const t of Object.keys(e)) snap[t] = new Map(e[t].map(([k, v]) => [k, JSON.stringify(v)]));
+  server.listen(PORT, () => console.log('Connect running on port ' + PORT + ' (PostgreSQL)'));
+}
+
+process.on('SIGTERM', async () => {
+  clearTimeout(saveT);
+  await chain.catch(() => {});
+  await flush().catch(() => {});
+  process.exit(0);
+});
+
+init().catch(err => { console.error('Startup failed:', err.message); process.exit(1); });
