@@ -258,3 +258,9 @@ body.layer-open .bottom,body.layer-open .fab{transform:translateY(160%);opacity:
 .nicon svg{width:18px;height:18px}
 .ntext{font-size:15px;line-height:1.5}
 .ndot{width:10px;height:10px;border-radius:50%;background:#a78bfa;flex:none}
+
+/* ===== الإصدار 20: شكل التفاعلات ===== */
+.rchip{display:inline-flex;align-items:center;gap:4px;font-size:14px;line-height:1.4;padding:2px 9px;border-radius:999px;background:var(--glass);border:1px solid var(--line);cursor:pointer;color:inherit}
+.rchip b{font-size:12px;opacity:.85}
+.rchip.mine{border-color:#a78bfa;background:rgba(167,139,250,.22)}
+.rchips{display:flex;flex-wrap:wrap;gap:6px}
