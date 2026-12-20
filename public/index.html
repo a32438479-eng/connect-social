@@ -45,7 +45,7 @@
     </div>
   </header>
 
-  <section id="view-feed" class="view"><div id="feed"></div></section>
+  <section id="view-feed" class="view"><input id="psearch" class="fsearch" data-i18n-ph="searchPosts" autocomplete="off"><div id="feed"></div></section>
   <section id="view-friends" class="view"><input id="fsearch" class="fsearch" data-i18n-ph="searchUsers" autocomplete="off"><div class="seg" id="seg"></div><div id="friends-body"></div></section>
   <section id="view-chat" class="view"><div id="chat-list"></div></section>
   <section id="view-profile" class="view"><div id="profile"></div></section>
@@ -110,6 +110,15 @@
     <span style="width:40px"></span>
   </header>
   <div class="reels-wrap" id="reels-body"></div>
+</section>
+
+<section id="savedl" class="layer">
+  <header class="layer-head glass">
+    <button class="icon-btn glass-btn back" data-close="savedl" aria-label="back"><span data-ic="back"></span></button>
+    <b class="head-title" data-i18n="saved"></b>
+    <span style="width:40px"></span>
+  </header>
+  <div class="layer-body" id="saved-body"></div>
 </section>
 
 <!-- التعليقات -->
@@ -198,7 +207,8 @@
     <h3 style="margin-bottom:12px" data-i18n="newPost"></h3>
     <textarea id="post-text" rows="4" data-i18n-ph="whatsOnMind"></textarea>
     <input id="post-files" type="file" multiple accept="image/*,video/*,*/*">
-    <input id="post-link" placeholder="رابط فيديو من YouTube أو TikTok أو Instagram (اختياري)" autocomplete="off">
+    <input id="post-link" placeholder="رابط فيديو من YouTube أو TikTok أو Instagram أو Facebook (اختياري)" autocomplete="off">
+    <div class="pub-row"><button id="pub-rec" class="chip" type="button" data-i18n="voiceRec"></button><small id="pub-rec-state" class="muted"></small></div>
     <label class="muted" style="font-size:13px" data-i18n="visibility"></label>
     <select id="post-vis" class="sel" style="width:100%;padding:12px;margin-bottom:6px">
       <option value="public" data-i18n="vis_public"></option>

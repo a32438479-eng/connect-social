@@ -7,7 +7,7 @@ const REACT = ['❤️', '😂', '😮', '😢', '🔥', '👏'];
 const REASON_KEYS = ['spam', 'harass', 'violence', 'nudity', 'fake', 'other'];
 let reportTarget = null;
 const I18N = {
-ar:{views:'مشاهدة',reels:'ريلز',noReels:'لا توجد ريلز بعد',e_upload_failed:'فشل رفع الملف، حاول مرة أخرى',noNotifs:'لا توجد إشعارات',notifsTitle:'الإشعارات',markRead:'تعليم الكل كمقروء',newStory:'قصة جديدة',myStory:'قصتي',storyText:'اكتب شيئاً (اختياري)',storyPublished:'تم نشر القصة، تختفي بعد 24 ساعة',confirmDelStory:'تبي تحذف هذه القصة؟',saveAll:'حفظ التغييرات',r_spam:'رسائل مزعجة أو إعلان',r_harass:'تنمّر أو إساءة',r_violence:'عنف أو تهديد',r_nudity:'محتوى غير لائق',r_fake:'حساب أو خبر مزيف',r_other:'سبب آخر',blockUser:'حظر',unblockUser:'إلغاء الحظر',muteUser:'كتم',unmuteUser:'إلغاء الكتم',firstName:'الاسم الأول',lastName:'اسم العائلة',changeAvatar:'تغيير الصورة',editProfile:'تعديل الملف الشخصي',changeEmail:'تغيير البريد الإلكتروني',newEmail:'البريد الجديد (Gmail)',emailChanged:'تم تغيير البريد. صار البريد القديم متاحاً لإنشاء حساب جديد.',email:'البريد',privacy:'الخصوصية',hideFriends:'إخفاء قائمة الأصدقاء',defVis:'الخصوصية الافتراضية للمنشورات',vis_public:'عام',vis_friends:'الأصدقاء فقط',vis_private:'خاص',visibility:'من يرى المنشور؟',reportTitle:'الإبلاغ عن مشكل أو الإبلاغ',reportPh:'اكتب المشكلة أو الملاحظة...',sendReport:'إرسال',reportSentOk:'تم إرسال بلاغك للإدارة، شكراً لك',install:'تثبيت التطبيق على الشاشة الرئيسية',installHint:'التثبيت غير متاح الآن في متصفحك. من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية».',shareWith:'مشاركة مع صديق',shared:'تمت المشاركة',noResults:'لا توجد نتائج',searchUsers:'بحث بالاسم أو اسم المستخدم',lastSeen:'آخر ظهور',followers:'متابعون',friendsHidden:'مخفي',postsLbl:'منشور',sendMsg:'مراسلة',newMsgFrom:'رسالة جديدة من',act_profile:'عدّل ملف حساب',e_email_taken:'هذا البريد مستخدم بالفعل',edited:'معدّلة',reply:'رد',copy:'نسخ',edit:'تعديل',comments:'التعليقات',viewAll:'عرض كل التعليقات',noComments:'لا توجد تعليقات بعد',typing:'يكتب...',photo:'صورة',voice:'رسالة صوتية',recording:'جارٍ التسجيل... اضغط للإرسال',editMsg:'تعديل الرسالة',save:'حفظ',ideas:'أفكار لتطوير Connect',ideasSub:'أفكار مقترحة للإصدارات القادمة.',tagline:'تواصل مع أصدقائك بالصور والملفات والمحادثات الخاصة',feed:'الرئيسية',friends:'الأصدقاء',chat:'الرسائل',profile:'حسابي',
+ar:{voiceRec:'تسجيل صوتي',stopRec:'إيقاف التسجيل',voiceAttached:'تم إرفاق تسجيل صوتي ✓',openOriginal:'فتح المنشور الأصلي',editPost:'تعديل المنشور',saved:'المحفوظات',noSaved:'لا توجد منشورات محفوظة',accountsTitle:'الحسابات',addAccount:'إضافة حساب',current:'الحالي',switchTo:'تبديل',searchPosts:'بحث في المنشورات',savedDone:'تم الحفظ',unsavedDone:'تم إلغاء الحفظ',views:'مشاهدة',reels:'ريلز',noReels:'لا توجد ريلز بعد',e_upload_failed:'فشل رفع الملف، حاول مرة أخرى',noNotifs:'لا توجد إشعارات',notifsTitle:'الإشعارات',markRead:'تعليم الكل كمقروء',newStory:'قصة جديدة',myStory:'قصتي',storyText:'اكتب شيئاً (اختياري)',storyPublished:'تم نشر القصة، تختفي بعد 24 ساعة',confirmDelStory:'تبي تحذف هذه القصة؟',saveAll:'حفظ التغييرات',r_spam:'رسائل مزعجة أو إعلان',r_harass:'تنمّر أو إساءة',r_violence:'عنف أو تهديد',r_nudity:'محتوى غير لائق',r_fake:'حساب أو خبر مزيف',r_other:'سبب آخر',blockUser:'حظر',unblockUser:'إلغاء الحظر',muteUser:'كتم',unmuteUser:'إلغاء الكتم',firstName:'الاسم الأول',lastName:'اسم العائلة',changeAvatar:'تغيير الصورة',editProfile:'تعديل الملف الشخصي',changeEmail:'تغيير البريد الإلكتروني',newEmail:'البريد الجديد (Gmail)',emailChanged:'تم تغيير البريد. صار البريد القديم متاحاً لإنشاء حساب جديد.',email:'البريد',privacy:'الخصوصية',hideFriends:'إخفاء قائمة الأصدقاء',defVis:'الخصوصية الافتراضية للمنشورات',vis_public:'عام',vis_friends:'الأصدقاء فقط',vis_private:'خاص',visibility:'من يرى المنشور؟',reportTitle:'الإبلاغ عن مشكل أو الإبلاغ',reportPh:'اكتب المشكلة أو الملاحظة...',sendReport:'إرسال',reportSentOk:'تم إرسال بلاغك للإدارة، شكراً لك',install:'تثبيت التطبيق على الشاشة الرئيسية',installHint:'التثبيت غير متاح الآن في متصفحك. من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية».',shareWith:'مشاركة مع صديق',shared:'تمت المشاركة',noResults:'لا توجد نتائج',searchUsers:'بحث بالاسم أو اسم المستخدم',lastSeen:'آخر ظهور',followers:'متابعون',friendsHidden:'مخفي',postsLbl:'منشور',sendMsg:'مراسلة',newMsgFrom:'رسالة جديدة من',act_profile:'عدّل ملف حساب',e_email_taken:'هذا البريد مستخدم بالفعل',edited:'معدّلة',reply:'رد',copy:'نسخ',edit:'تعديل',comments:'التعليقات',viewAll:'عرض كل التعليقات',noComments:'لا توجد تعليقات بعد',typing:'يكتب...',photo:'صورة',voice:'رسالة صوتية',recording:'جارٍ التسجيل... اضغط للإرسال',editMsg:'تعديل الرسالة',save:'حفظ',ideas:'أفكار لتطوير Connect',ideasSub:'أفكار مقترحة للإصدارات القادمة.',tagline:'تواصل مع أصدقائك بالصور والملفات والمحادثات الخاصة',feed:'الرئيسية',friends:'الأصدقاء',chat:'الرسائل',profile:'حسابي',
 login:'دخول',signUp:'إنشاء الحساب',toRegister:'ليس لديك حساب؟ سجّل بالجيميل',haveAccount:'عندي حساب بالفعل',loginId:'اسم المستخدم أو الجيميل',password:'كلمة السر',username:'اسم المستخدم',name:'الاسم',
 newPost:'منشور جديد',whatsOnMind:'ماذا تفكر؟',publish:'نشر',cancel:'إلغاء',like:'إعجاب',comment:'تعليق',share:'مشاركة',writeComment:'اكتب تعليقك...',delete:'حذف',deletePost:'حذف المنشور',noPosts:'لا توجد منشورات بعد',
 confirmDelPost:'تبي تحذف هذا المنشور؟',confirmDelMsg:'تبي تحذف هذه الرسالة؟',reportReason:'سبب البلاغ:',reportSent:'تم إرسال البلاغ للإدارة',reportedBy:'بلاغ من',reason:'السبب',dismiss:'تجاهل',
@@ -27,7 +27,7 @@ e_bad_username:'اسم المستخدم: حروف إنجليزية وأرقام 
 e_bad_name:'اكتب اسمك',e_username_taken:'اسم المستخدم أو الجيميل مستخدم سابقاً',e_wrong_login:'البيانات غير صحيحة',e_forbidden:'ليس لديك صلاحية',e_self:'لا يمكنك تنفيذ هذا على حسابك',
 e_bad_user:'مستخدم غير صالح',e_empty:'اكتب نصاً أو أرفق ملفاً',e_generic:'حدث خطأ، حاول مرة أخرى',e_not_found:'غير موجود',e_login:'سجّل دخولك من جديد',
 e_suspended:'هذا الحساب معطّل',e_wrong_old:'كلمة السر الحالية غير صحيحة',e_bad_admin_key:'مفتاح الإدارة غير صحيح',e_admin_disabled:'لوحة الإدارة غير مفعّلة (أضف ADMIN_KEY)'},
-en:{views:'views',reels:'Reels',noReels:'No reels yet',e_upload_failed:'File upload failed, please try again',noNotifs:'No notifications',notifsTitle:'Notifications',markRead:'Mark all as read',newStory:'New story',myStory:'My story',storyText:'Write something (optional)',storyPublished:'Story published, it disappears after 24 hours',confirmDelStory:'Delete this story?',saveAll:'Save changes',r_spam:'Spam or ads',r_harass:'Harassment or abuse',r_violence:'Violence or threats',r_nudity:'Inappropriate content',r_fake:'Fake account or news',r_other:'Other reason',blockUser:'Block',unblockUser:'Unblock',muteUser:'Mute',unmuteUser:'Unmute',firstName:'First name',lastName:'Last name',changeAvatar:'Change photo',editProfile:'Edit profile',changeEmail:'Change email',newEmail:'New email (Gmail)',emailChanged:'Email changed. The old address is now free for a new account.',email:'Email',privacy:'Privacy',hideFriends:'Hide friends list',defVis:'Default post visibility',vis_public:'Public',vis_friends:'Friends only',vis_private:'Private',visibility:'Who can see this post?',reportTitle:'Report a problem',reportPh:'Describe the problem or feedback...',sendReport:'Send',reportSentOk:'Your report was sent to the admins, thank you',install:'Install app on home screen',installHint:'Install is not available in this browser now. Use the browser menu and choose "Add to Home screen".',shareWith:'Share with a friend',shared:'Shared',noResults:'No results',searchUsers:'Search by name or username',lastSeen:'Last seen',followers:'Followers',friendsHidden:'Hidden',postsLbl:'Posts',sendMsg:'Message',newMsgFrom:'New message from',act_profile:'edited a profile',e_email_taken:'This email is already in use',edited:'edited',reply:'Reply',copy:'Copy',edit:'Edit',comments:'Comments',viewAll:'View all comments',noComments:'No comments yet',typing:'typing...',photo:'Photo',voice:'Voice message',recording:'Recording... tap to send',editMsg:'Edit message',save:'Save',ideas:'Ideas to improve Connect',ideasSub:'Suggested features for the next versions.',tagline:'Connect with friends through photos, files and private chats',feed:'Home',friends:'Friends',chat:'Messages',profile:'Profile',
+en:{voiceRec:'Voice recording',stopRec:'Stop recording',voiceAttached:'Voice note attached ✓',openOriginal:'Open original post',editPost:'Edit post',saved:'Saved',noSaved:'No saved posts',accountsTitle:'Accounts',addAccount:'Add account',current:'Current',switchTo:'Switch',searchPosts:'Search posts',savedDone:'Saved',unsavedDone:'Removed from saved',views:'views',reels:'Reels',noReels:'No reels yet',e_upload_failed:'File upload failed, please try again',noNotifs:'No notifications',notifsTitle:'Notifications',markRead:'Mark all as read',newStory:'New story',myStory:'My story',storyText:'Write something (optional)',storyPublished:'Story published, it disappears after 24 hours',confirmDelStory:'Delete this story?',saveAll:'Save changes',r_spam:'Spam or ads',r_harass:'Harassment or abuse',r_violence:'Violence or threats',r_nudity:'Inappropriate content',r_fake:'Fake account or news',r_other:'Other reason',blockUser:'Block',unblockUser:'Unblock',muteUser:'Mute',unmuteUser:'Unmute',firstName:'First name',lastName:'Last name',changeAvatar:'Change photo',editProfile:'Edit profile',changeEmail:'Change email',newEmail:'New email (Gmail)',emailChanged:'Email changed. The old address is now free for a new account.',email:'Email',privacy:'Privacy',hideFriends:'Hide friends list',defVis:'Default post visibility',vis_public:'Public',vis_friends:'Friends only',vis_private:'Private',visibility:'Who can see this post?',reportTitle:'Report a problem',reportPh:'Describe the problem or feedback...',sendReport:'Send',reportSentOk:'Your report was sent to the admins, thank you',install:'Install app on home screen',installHint:'Install is not available in this browser now. Use the browser menu and choose "Add to Home screen".',shareWith:'Share with a friend',shared:'Shared',noResults:'No results',searchUsers:'Search by name or username',lastSeen:'Last seen',followers:'Followers',friendsHidden:'Hidden',postsLbl:'Posts',sendMsg:'Message',newMsgFrom:'New message from',act_profile:'edited a profile',e_email_taken:'This email is already in use',edited:'edited',reply:'Reply',copy:'Copy',edit:'Edit',comments:'Comments',viewAll:'View all comments',noComments:'No comments yet',typing:'typing...',photo:'Photo',voice:'Voice message',recording:'Recording... tap to send',editMsg:'Edit message',save:'Save',ideas:'Ideas to improve Connect',ideasSub:'Suggested features for the next versions.',tagline:'Connect with friends through photos, files and private chats',feed:'Home',friends:'Friends',chat:'Messages',profile:'Profile',
 login:'Log in',signUp:'Create account',toRegister:'No account? Sign up with Gmail',haveAccount:'I already have an account',loginId:'Username or Gmail',password:'Password',username:'Username',name:'Name',
 newPost:'New post',whatsOnMind:"What's on your mind?",publish:'Post',cancel:'Cancel',like:'Like',comment:'Comment',share:'Share',writeComment:'Write a comment...',delete:'Delete',deletePost:'Delete post',noPosts:'No posts yet',
 confirmDelPost:'Delete this post?',confirmDelMsg:'Delete this message?',reportReason:'Reason for report:',reportSent:'Report sent to admins',reportedBy:'Reported by',reason:'Reason',dismiss:'Dismiss',
@@ -81,6 +81,7 @@ const P = {
   eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   play:'<path d="M7 5v14l12-7z"/>',
+  bookmark:'<path d="M6 3.5h12v17l-6-4-6 4z"/>',
   refresh:'<path d="M20 12a8 8 0 1 1-2.35-5.65M20 4v5h-5"/>',
   reply:'<path d="M9 15 4 10l5-5M4 10h10a6 6 0 0 1 6 6v2"/>',
   copy:'<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
@@ -150,7 +151,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeLa
 function showAuth(f) { ['f-login', 'f-register'].forEach(id => $(id).classList.toggle('hidden', id !== f)); }
 $('go-register').onclick = () => showAuth('f-register');
 $('go-login').onclick = () => showAuth('f-login');
-function enter(tok, user) { token = tok; localStorage.setItem('token', tok); me = user; startApp(); }
+function enter(tok, user) { token = tok; localStorage.setItem('token', tok); me = user; saveAccount(tok, user); startApp(); }
 $('btn-login').onclick = () => run(async () => {
   const r = await api('/api/login', { method: 'POST', body: { login: $('l-id').value, password: $('l-pw').value } });
   enter(r.token, r.user);
@@ -295,6 +296,7 @@ function renderView() {
 // ===== المنشورات =====
 let commentsPostId = null;
 function fileHTML(f) {
+  if (f.type.startsWith('audio/')) return `<audio class="audio-msg" controls preload="metadata" src="${esc(f.url)}"></audio>`;
   if (f.type.startsWith('image/')) return `<img class="media" src="${esc(f.url)}" alt="">`;
   if (f.type.startsWith('video/')) return `<video class="media" src="${esc(f.url)}" controls playsinline></video>`;
   return `<a class="file" href="${esc(f.url)}" download="${esc(f.name)}">📎 ${esc(f.name)}</a>`;
@@ -310,11 +312,13 @@ function postHTML(p) {
   const rx = p.reactions || {};
   const total = Object.values(rx).reduce((s, us) => s + us.length, 0);
   const myEmoji = Object.keys(rx).find(e => rx[e].includes(me.username));
-  const embed = p.embed ? `<div class="embed"><iframe src="${esc(p.embed.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>` : '';
+  const embed = embedHTML(p);
   return `<article class="card" data-pid="${p.id}">
     <div class="post-head">
       <div class="avatar">${avInner(p.name, avOf(p.author)?.avatar)}</div>
       <div style="flex:1;min-width:0;cursor:pointer" onclick="openUser('${esc(p.author)}')"><b>${esc(p.name)}</b><small>@${esc(p.author)}</small></div>
+      ${p.author === me.username ? `<button class="icon-btn glass-btn" onclick="editPost(${p.id})" aria-label="edit">${ic('edit')}</button>` : ''}
+      <button class="icon-btn glass-btn ${(me.saved || []).includes(p.id) ? 'on' : ''}" onclick="toggleSave(${p.id})" aria-label="save">${ic('bookmark')}</button>
       ${canDel ? `<button class="icon-btn glass-btn" onclick="delPost(${p.id})" aria-label="delete">${ic('trash')}</button>` : ''}
       ${p.author !== me.username ? `<button class="icon-btn glass-btn" onclick="reportPost(${p.id})" aria-label="report">${ic('flag')}</button>` : ''}
     </div>
@@ -341,7 +345,7 @@ function paintPost(p) {
   if (el) {
     const fresh = document.createElement('div');
     fresh.innerHTML = postHTML(p);
-    for (const sel of ['.actions', '.rx', '.vw', '.cmts']) {
+    for (const sel of ['.post-head', '.actions', '.rx', '.vw', '.cmts']) {
       const oldN = el.querySelector(sel), newN = fresh.querySelector(sel);
       if (oldN && newN) oldN.replaceWith(newN);
     }
@@ -660,7 +664,7 @@ function renderSettings() {
     </div>
     <h4 class="grp-title">${t('account')}</h4>
     <div class="group glass">
-      <div class="set-row" onclick="switchAccount()"><span class="set-ic">${ic('user')}</span><b>${t('switchAcc')}</b><span class="chev">${ic('chev')}</span></div>
+      ${accountsBlock()}<div class="set-row" onclick="openSaved()"><span class="set-ic">${ic('bookmark')}</span><b>${t('saved')}</b><span class="chev">${ic('chev')}</span></div>
       <div class="set-row" onclick="logout()"><span class="set-ic red">${ic('logout')}</span><b style="color:#ff3b30">${t('logout')}</b></div>
     </div>
     <h4 class="grp-title">${t('reportTitle')}</h4>
@@ -882,8 +886,8 @@ function endCall() {
   applyLang();
   showAuth('f-login');
   if (!token) return;
-  try { me = await api('/api/me'); startApp(); }
-  catch { localStorage.removeItem('token'); token = ''; }
+  try { me = await api('/api/me'); saveAccount(token, me); startApp(); }
+  catch { dropAccount(token); localStorage.removeItem('token'); token = ''; }
 })();
 
 if (window.visualViewport) {
@@ -1178,3 +1182,114 @@ window.deleteReport = id => run(async () => {
   await loadAdmin();
   renderAdmin();
 });
+
+// ===== الإصدار 22: النشر بالصوت، فيسبوك، تعديل المنشور، المحفوظات، البحث، تبديل الحسابات =====
+function embedHTML(p) {
+  if (!p.embed) return '';
+  const link = p.embed.url ? `<a class="embed-link" href="${esc(p.embed.url)}" target="_blank" rel="noopener">${t('openOriginal')}</a>` : '';
+  const fb = p.embed.provider === 'facebook' ? ' fb' : '';
+  return `<div class="embed${fb}"><iframe src="${esc(p.embed.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" scrolling="no"></iframe></div>${link}`;
+}
+// النشر بالصوت: تسجيل داخل نافذة النشر ويُرفق كملف
+let PENDING_AUDIO = null, pubRec = null, pubChunks = [];
+$('pub-rec').onclick = async () => {
+  if (pubRec) { pubRec.stop(); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch { return alert('Microphone permission denied'); }
+  pubRec = new MediaRecorder(stream);
+  pubChunks = [];
+  pubRec.ondataavailable = e => { if (e.data.size) pubChunks.push(e.data); };
+  pubRec.onstop = () => {
+    stream.getTracks().forEach(tr => tr.stop());
+    const type = pubRec.mimeType || 'audio/webm';
+    PENDING_AUDIO = new File([new Blob(pubChunks, { type })], 'voice.webm', { type });
+    pubRec = null;
+    $('pub-rec').textContent = t('voiceRec');
+    $('pub-rec-state').textContent = t('voiceAttached');
+  };
+  pubRec.start();
+  $('pub-rec').textContent = t('stopRec');
+};
+$('publish').onclick = () => run(async () => {
+  const text = $('post-text').value.trim();
+  const link = $('post-link').value.trim();
+  if (!text && !link && !PENDING_AUDIO && !$('post-files').files.length) return;
+  const fd = new FormData();
+  fd.append('text', text);
+  fd.append('vis', $('post-vis').value);
+  fd.append('embed', link);
+  [...$('post-files').files].forEach(f => fd.append('files', f));
+  if (PENDING_AUDIO) fd.append('files', PENDING_AUDIO);
+  await api('/api/posts', { method: 'POST', body: fd });
+  $('post-text').value = ''; $('post-files').value = ''; $('post-link').value = '';
+  PENDING_AUDIO = null; $('pub-rec-state').textContent = '';
+  $('pub-rec').textContent = t('voiceRec');
+  $('modal').classList.add('hidden');
+});
+// تعديل المنشور باستخدام نافذة التعديل نفسها
+window.editPost = id => {
+  const p = posts.find(x => x.id === id);
+  if (!p) return;
+  $('edit-box').value = p.text || '';
+  $('edit-save').onclick = () => run(async () => {
+    await api(`/api/posts/${id}`, { method: 'PUT', body: { text: $('edit-box').value } });
+    closeOverlay('edit');
+  });
+  $('edit-cancel').onclick = () => closeOverlay('edit');
+  openOverlay('edit');
+};
+// المحفوظات
+window.toggleSave = id => run(async () => {
+  const r = await api(`/api/posts/${id}/save`, { method: 'POST' });
+  me = await api('/api/me');
+  showToast(t(r.saved ? 'savedDone' : 'unsavedDone'));
+  const p = posts.find(x => x.id === id);
+  if (p) paintPost(p);
+});
+window.openSaved = async () => {
+  const list = await api('/api/saved').catch(() => []);
+  $('saved-body').innerHTML = list.length ? list.map(postHTML).join('') : `<p class="empty">${t('noSaved')}</p>`;
+  openLayer('savedl');
+};
+// بحث في المنشورات دون إعادة بناء الصفحة (حتى لا تتوقف الفيديوهات)
+$('psearch').oninput = e => {
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('#feed article').forEach(a => {
+    const p = posts.find(x => x.id === Number(a.dataset.pid));
+    const hit = !q || !p || (p.text || '').toLowerCase().includes(q) || (p.name || '').toLowerCase().includes(q) || p.author.includes(q);
+    a.style.display = hit ? '' : 'none';
+  });
+};
+// تبديل الحسابات المحفوظة على الجهاز
+function getAccounts() { try { return JSON.parse(localStorage.getItem('accounts') || '[]'); } catch { return []; } }
+function setAccounts(list) { localStorage.setItem('accounts', JSON.stringify(list)); }
+function saveAccount(tok, user) {
+  const list = getAccounts().filter(a => a.u !== user.username);
+  list.unshift({ u: user.username, name: user.name, avatar: user.avatar || '', token: tok });
+  setAccounts(list.slice(0, 10));
+}
+function dropAccount(tok) { setAccounts(getAccounts().filter(a => a.token !== tok)); }
+function accountsBlock() {
+  const rows = getAccounts().map(a => `<div class="set-row" ${a.token === token ? '' : `onclick="switchTo('${esc(a.u)}')"`}>
+      <div class="avatar sm">${avInner(a.name, a.avatar)}</div>
+      <div style="flex:1;min-width:0"><b>${esc(a.name)}</b><small class="muted" style="display:block">@${esc(a.u)}</small></div>
+      <em>${a.token === token ? t('current') : t('switchTo')}</em></div>`).join('');
+  return rows + `<div class="set-row" onclick="addAccount()"><span class="set-ic">${ic('plus')}</span><b>${t('addAccount')}</b></div>`;
+}
+window.switchTo = u => {
+  const a = getAccounts().find(x => x.u === u);
+  if (!a) return;
+  localStorage.setItem('token', a.token);
+  location.reload();
+};
+window.addAccount = () => { localStorage.removeItem('token'); location.reload(); };
+window.switchAccount = () => window.addAccount();
+window.logout = () => {
+  if (!confirm(t('confirmLogout'))) return;
+  dropAccount(token);
+  api('/api/logout', { method: 'POST' }).catch(() => {}).finally(() => {
+    localStorage.removeItem('token');
+    location.reload();
+  });
+};
