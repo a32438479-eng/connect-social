@@ -341,15 +341,16 @@ function renderFeed() {
 function paintPost(p) {
   const i = posts.findIndex(x => x.id === p.id);
   if (i > -1) posts[i] = p; else posts.unshift(p);
-  const el = document.querySelector(`article[data-pid="${p.id}"]`);
-  if (el) {
+  const els = [...document.querySelectorAll(`article[data-pid="${p.id}"]`)];
+  for (const el of els) {
     const fresh = document.createElement('div');
     fresh.innerHTML = postHTML(p);
     for (const sel of ['.post-head', '.actions', '.rx', '.vw', '.cmts']) {
       const oldN = el.querySelector(sel), newN = fresh.querySelector(sel);
       if (oldN && newN) oldN.replaceWith(newN);
     }
-  } else if (view === 'feed') renderFeed();
+  }
+  if (!els.length && view === 'feed') renderFeed();
   if (commentsPostId === p.id && $('comments').classList.contains('open')) paintComments();
 }
 let lkTimer = null, lkFired = false;
@@ -1044,7 +1045,7 @@ function storiesBar() {
   STORY_ORDER = [...mine, ...others];
   return `<div class="stories">
     <button onclick="openOverlay('scompose')"><div class="ring plus">${ic('plus')}</div><small>${t('newStory')}</small></button>
-    ${STORY_ORDER.map((g, i) => `<button onclick="openStory(${i})"><div class="ring">${avInner(g.user.name, g.user.avatar)}</div>
+    ${STORY_ORDER.map((g, i) => `<button onclick="openStory(${i})"><div class="ring">${storyThumb(g)}</div>
       <small>${esc(g.mine ? t('myStory') : g.user.name)}</small></button>`).join('')}
   </div>`;
 }
@@ -1293,3 +1294,74 @@ window.logout = () => {
     location.reload();
   });
 };
+
+// ===== الإصدار 23: إصلاحات الريلز والمحفوظات والإعجابات =====
+// الطبقات تُنقل لآخر الصفحة لتظهر فوق الإعدادات
+document.body.appendChild($('savedl'));
+document.body.appendChild($('reels'));
+function reelSide(p) {
+  const mine = (p.likes || []).includes(me.username);
+  return `<button class="${mine ? 'liked' : ''}" onclick="reelLike(${p.id})">${ic('heart')}<span>${(p.likes || []).length}</span></button>`;
+}
+function reelItem(p) {
+  let media;
+  if (p.embed) {
+    let src = p.embed.src;
+    if (p.embed.provider === 'youtube' && !src.includes('enablejsapi')) src += (src.includes('?') ? '&' : '?') + 'enablejsapi=1';
+    media = `<iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  } else {
+    const v = p.files.find(f => f.type && f.type.startsWith('video/'));
+    media = `<video src="${esc(v ? v.url : '')}" loop playsinline controls preload="auto"></video>`;
+  }
+  return `<section class="reel" data-rid="${p.id}">
+    <div class="reel-media">${media}</div>
+    <div class="reel-info"><b>${esc(p.name)}</b> <small>@${esc(p.author)}</small><p>${esc(p.text || '')}</p><small>${(p.views || []).length} ${t('views')}</small></div>
+    <div class="reel-side">${reelSide(p)}</div></section>`;
+}
+window.reelLike = id => run(async () => {
+  const p = await api(`/api/posts/${id}/like`, { method: 'POST' });
+  const i = posts.findIndex(x => x.id === id);
+  if (i > -1) posts[i] = p;
+  const el = document.querySelector(`[data-rid="${id}"] .reel-side`);
+  if (el) el.innerHTML = reelSide(p);
+});
+// تشغيل الفيديو الظاهر فقط، وإيقاف الباقي: فيديو واحد في كل مرة
+let reelObs = null;
+function setupReels() {
+  if (reelObs) reelObs.disconnect();
+  reelObs = new IntersectionObserver(entries => {
+    for (const en of entries) {
+      const sec = en.target;
+      const v = sec.querySelector('video');
+      const ifr = sec.querySelector('iframe');
+      if (en.isIntersecting && en.intersectionRatio >= 0.6) {
+        document.querySelectorAll('#reels video').forEach(x => { if (x !== v) x.pause(); });
+        document.querySelectorAll('#reels iframe').forEach(f => {
+          if (f !== ifr && f.src.includes('youtube.com/embed')) f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+        });
+        if (v) { v.currentTime = 0; v.play().catch(() => {}); }
+        if (ifr && ifr.src.includes('youtube.com/embed')) ifr.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+      } else if (v) {
+        v.pause();
+      }
+    }
+  }, { root: $('reels-body'), threshold: [0, 0.6] });
+  document.querySelectorAll('#reels .reel').forEach(r => reelObs.observe(r));
+}
+window.openReels = async () => {
+  const items = await api('/api/reels').catch(() => []);
+  $('reels-body').innerHTML = items.length ? items.map(reelItem).join('') : `<p class="empty">${t('noReels')}</p>`;
+  openLayer('reels');
+  setupReels();
+};
+document.querySelector('#reels [data-close]').addEventListener('click', () => {
+  document.querySelectorAll('#reels video').forEach(v => v.pause());
+  document.querySelectorAll('#reels iframe').forEach(f => { try { f.src = f.src; } catch {} });
+});
+
+// صورة القصة نفسها تظهر في الدائرة (آخر قصة صورة)، وإلا صورة الحساب
+function storyThumb(g) {
+  const imgs = g.items.filter(x => x.file && x.file.type && x.file.type.startsWith('image/'));
+  const last = imgs[imgs.length - 1];
+  return last ? `<img class="story-thumb" src="${esc(last.file.url)}" alt="">` : avInner(g.user.name, g.user.avatar);
+}
