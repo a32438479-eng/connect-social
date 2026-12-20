@@ -2,8 +2,12 @@ const unread = {};
 let FEEDBACK = [], fq = '', deferredPrompt = null;
 const avInner = (name, av) => av ? `<img src="${esc(av)}" alt="">` : esc((name || '?')[0]);
 const avOf = u => users.find(x => x.username === u);
+let STORIES = [], STORY_ORDER = [], storyG = 0, storyI = 0, storyTimer = null;
+const REACT = ['❤️', '😂', '😮', '😢', '🔥', '👏'];
+const REASON_KEYS = ['spam', 'harass', 'violence', 'nudity', 'fake', 'other'];
+let reportTarget = null;
 const I18N = {
-ar:{firstName:'الاسم الأول',lastName:'اسم العائلة',changeAvatar:'تغيير الصورة',editProfile:'تعديل الملف الشخصي',changeEmail:'تغيير البريد الإلكتروني',newEmail:'البريد الجديد (Gmail)',emailChanged:'تم تغيير البريد. صار البريد القديم متاحاً لإنشاء حساب جديد.',email:'البريد',privacy:'الخصوصية',hideFriends:'إخفاء قائمة الأصدقاء',defVis:'الخصوصية الافتراضية للمنشورات',vis_public:'عام',vis_friends:'الأصدقاء فقط',vis_private:'خاص',visibility:'من يرى المنشور؟',reportTitle:'الإبلاغ عن مشكل أو الإبلاغ',reportPh:'اكتب المشكلة أو الملاحظة...',sendReport:'إرسال',reportSentOk:'تم إرسال بلاغك للإدارة، شكراً لك',install:'تثبيت التطبيق على الشاشة الرئيسية',installHint:'التثبيت غير متاح الآن في متصفحك. من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية».',shareWith:'مشاركة مع صديق',shared:'تمت المشاركة',noResults:'لا توجد نتائج',searchUsers:'بحث بالاسم أو اسم المستخدم',lastSeen:'آخر ظهور',followers:'متابعون',friendsHidden:'مخفي',postsLbl:'منشور',sendMsg:'مراسلة',newMsgFrom:'رسالة جديدة من',act_profile:'عدّل ملف حساب',e_email_taken:'هذا البريد مستخدم بالفعل',edited:'معدّلة',reply:'رد',copy:'نسخ',edit:'تعديل',comments:'التعليقات',viewAll:'عرض كل التعليقات',noComments:'لا توجد تعليقات بعد',typing:'يكتب...',photo:'صورة',voice:'رسالة صوتية',recording:'جارٍ التسجيل... اضغط للإرسال',editMsg:'تعديل الرسالة',save:'حفظ',ideas:'أفكار لتطوير Connect',ideasSub:'أفكار مقترحة للإصدارات القادمة.',tagline:'تواصل مع أصدقائك بالصور والملفات والمحادثات الخاصة',feed:'الرئيسية',friends:'الأصدقاء',chat:'الرسائل',profile:'حسابي',
+ar:{noNotifs:'لا توجد إشعارات',notifsTitle:'الإشعارات',markRead:'تعليم الكل كمقروء',newStory:'قصة جديدة',myStory:'قصتي',storyText:'اكتب شيئاً (اختياري)',storyPublished:'تم نشر القصة، تختفي بعد 24 ساعة',confirmDelStory:'تبي تحذف هذه القصة؟',saveAll:'حفظ التغييرات',r_spam:'رسائل مزعجة أو إعلان',r_harass:'تنمّر أو إساءة',r_violence:'عنف أو تهديد',r_nudity:'محتوى غير لائق',r_fake:'حساب أو خبر مزيف',r_other:'سبب آخر',blockUser:'حظر',unblockUser:'إلغاء الحظر',muteUser:'كتم',unmuteUser:'إلغاء الكتم',firstName:'الاسم الأول',lastName:'اسم العائلة',changeAvatar:'تغيير الصورة',editProfile:'تعديل الملف الشخصي',changeEmail:'تغيير البريد الإلكتروني',newEmail:'البريد الجديد (Gmail)',emailChanged:'تم تغيير البريد. صار البريد القديم متاحاً لإنشاء حساب جديد.',email:'البريد',privacy:'الخصوصية',hideFriends:'إخفاء قائمة الأصدقاء',defVis:'الخصوصية الافتراضية للمنشورات',vis_public:'عام',vis_friends:'الأصدقاء فقط',vis_private:'خاص',visibility:'من يرى المنشور؟',reportTitle:'الإبلاغ عن مشكل أو الإبلاغ',reportPh:'اكتب المشكلة أو الملاحظة...',sendReport:'إرسال',reportSentOk:'تم إرسال بلاغك للإدارة، شكراً لك',install:'تثبيت التطبيق على الشاشة الرئيسية',installHint:'التثبيت غير متاح الآن في متصفحك. من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية».',shareWith:'مشاركة مع صديق',shared:'تمت المشاركة',noResults:'لا توجد نتائج',searchUsers:'بحث بالاسم أو اسم المستخدم',lastSeen:'آخر ظهور',followers:'متابعون',friendsHidden:'مخفي',postsLbl:'منشور',sendMsg:'مراسلة',newMsgFrom:'رسالة جديدة من',act_profile:'عدّل ملف حساب',e_email_taken:'هذا البريد مستخدم بالفعل',edited:'معدّلة',reply:'رد',copy:'نسخ',edit:'تعديل',comments:'التعليقات',viewAll:'عرض كل التعليقات',noComments:'لا توجد تعليقات بعد',typing:'يكتب...',photo:'صورة',voice:'رسالة صوتية',recording:'جارٍ التسجيل... اضغط للإرسال',editMsg:'تعديل الرسالة',save:'حفظ',ideas:'أفكار لتطوير Connect',ideasSub:'أفكار مقترحة للإصدارات القادمة.',tagline:'تواصل مع أصدقائك بالصور والملفات والمحادثات الخاصة',feed:'الرئيسية',friends:'الأصدقاء',chat:'الرسائل',profile:'حسابي',
 login:'دخول',signUp:'إنشاء الحساب',toRegister:'ليس لديك حساب؟ سجّل بالجيميل',haveAccount:'عندي حساب بالفعل',loginId:'اسم المستخدم أو الجيميل',password:'كلمة السر',username:'اسم المستخدم',name:'الاسم',
 newPost:'منشور جديد',whatsOnMind:'ماذا تفكر؟',publish:'نشر',cancel:'إلغاء',like:'إعجاب',comment:'تعليق',share:'مشاركة',writeComment:'اكتب تعليقك...',delete:'حذف',deletePost:'حذف المنشور',noPosts:'لا توجد منشورات بعد',
 confirmDelPost:'تبي تحذف هذا المنشور؟',confirmDelMsg:'تبي تحذف هذه الرسالة؟',reportReason:'سبب البلاغ:',reportSent:'تم إرسال البلاغ للإدارة',reportedBy:'بلاغ من',reason:'السبب',dismiss:'تجاهل',
@@ -23,7 +27,7 @@ e_bad_username:'اسم المستخدم: حروف إنجليزية وأرقام 
 e_bad_name:'اكتب اسمك',e_username_taken:'اسم المستخدم أو الجيميل مستخدم سابقاً',e_wrong_login:'البيانات غير صحيحة',e_forbidden:'ليس لديك صلاحية',e_self:'لا يمكنك تنفيذ هذا على حسابك',
 e_bad_user:'مستخدم غير صالح',e_empty:'اكتب نصاً أو أرفق ملفاً',e_generic:'حدث خطأ، حاول مرة أخرى',e_not_found:'غير موجود',e_login:'سجّل دخولك من جديد',
 e_suspended:'هذا الحساب معطّل',e_wrong_old:'كلمة السر الحالية غير صحيحة',e_bad_admin_key:'مفتاح الإدارة غير صحيح',e_admin_disabled:'لوحة الإدارة غير مفعّلة (أضف ADMIN_KEY)'},
-en:{firstName:'First name',lastName:'Last name',changeAvatar:'Change photo',editProfile:'Edit profile',changeEmail:'Change email',newEmail:'New email (Gmail)',emailChanged:'Email changed. The old address is now free for a new account.',email:'Email',privacy:'Privacy',hideFriends:'Hide friends list',defVis:'Default post visibility',vis_public:'Public',vis_friends:'Friends only',vis_private:'Private',visibility:'Who can see this post?',reportTitle:'Report a problem',reportPh:'Describe the problem or feedback...',sendReport:'Send',reportSentOk:'Your report was sent to the admins, thank you',install:'Install app on home screen',installHint:'Install is not available in this browser now. Use the browser menu and choose "Add to Home screen".',shareWith:'Share with a friend',shared:'Shared',noResults:'No results',searchUsers:'Search by name or username',lastSeen:'Last seen',followers:'Followers',friendsHidden:'Hidden',postsLbl:'Posts',sendMsg:'Message',newMsgFrom:'New message from',act_profile:'edited a profile',e_email_taken:'This email is already in use',edited:'edited',reply:'Reply',copy:'Copy',edit:'Edit',comments:'Comments',viewAll:'View all comments',noComments:'No comments yet',typing:'typing...',photo:'Photo',voice:'Voice message',recording:'Recording... tap to send',editMsg:'Edit message',save:'Save',ideas:'Ideas to improve Connect',ideasSub:'Suggested features for the next versions.',tagline:'Connect with friends through photos, files and private chats',feed:'Home',friends:'Friends',chat:'Messages',profile:'Profile',
+en:{noNotifs:'No notifications',notifsTitle:'Notifications',markRead:'Mark all as read',newStory:'New story',myStory:'My story',storyText:'Write something (optional)',storyPublished:'Story published, it disappears after 24 hours',confirmDelStory:'Delete this story?',saveAll:'Save changes',r_spam:'Spam or ads',r_harass:'Harassment or abuse',r_violence:'Violence or threats',r_nudity:'Inappropriate content',r_fake:'Fake account or news',r_other:'Other reason',blockUser:'Block',unblockUser:'Unblock',muteUser:'Mute',unmuteUser:'Unmute',firstName:'First name',lastName:'Last name',changeAvatar:'Change photo',editProfile:'Edit profile',changeEmail:'Change email',newEmail:'New email (Gmail)',emailChanged:'Email changed. The old address is now free for a new account.',email:'Email',privacy:'Privacy',hideFriends:'Hide friends list',defVis:'Default post visibility',vis_public:'Public',vis_friends:'Friends only',vis_private:'Private',visibility:'Who can see this post?',reportTitle:'Report a problem',reportPh:'Describe the problem or feedback...',sendReport:'Send',reportSentOk:'Your report was sent to the admins, thank you',install:'Install app on home screen',installHint:'Install is not available in this browser now. Use the browser menu and choose "Add to Home screen".',shareWith:'Share with a friend',shared:'Shared',noResults:'No results',searchUsers:'Search by name or username',lastSeen:'Last seen',followers:'Followers',friendsHidden:'Hidden',postsLbl:'Posts',sendMsg:'Message',newMsgFrom:'New message from',act_profile:'edited a profile',e_email_taken:'This email is already in use',edited:'edited',reply:'Reply',copy:'Copy',edit:'Edit',comments:'Comments',viewAll:'View all comments',noComments:'No comments yet',typing:'typing...',photo:'Photo',voice:'Voice message',recording:'Recording... tap to send',editMsg:'Edit message',save:'Save',ideas:'Ideas to improve Connect',ideasSub:'Suggested features for the next versions.',tagline:'Connect with friends through photos, files and private chats',feed:'Home',friends:'Friends',chat:'Messages',profile:'Profile',
 login:'Log in',signUp:'Create account',toRegister:'No account? Sign up with Gmail',haveAccount:'I already have an account',loginId:'Username or Gmail',password:'Password',username:'Username',name:'Name',
 newPost:'New post',whatsOnMind:"What's on your mind?",publish:'Post',cancel:'Cancel',like:'Like',comment:'Comment',share:'Share',writeComment:'Write a comment...',delete:'Delete',deletePost:'Delete post',noPosts:'No posts yet',
 confirmDelPost:'Delete this post?',confirmDelMsg:'Delete this message?',reportReason:'Reason for report:',reportSent:'Report sent to admins',reportedBy:'Reported by',reason:'Reason',dismiss:'Dismiss',
@@ -75,6 +79,7 @@ const P = {
   mute:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M3.5 3.5l17 17"/>',
   download:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
   eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   refresh:'<path d="M20 12a8 8 0 1 1-2.35-5.65M20 4v5h-5"/>',
   reply:'<path d="M9 15 4 10l5-5M4 10h10a6 6 0 0 1 6 6v2"/>',
   copy:'<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
@@ -164,7 +169,7 @@ window.logout = () => {
 
 // ===== تحميل البيانات =====
 const loadUsers = async () => { users = await api('/api/users'); };
-const loadPosts = async () => { posts = await api('/api/posts'); };
+const loadPosts = async () => { posts = await api('/api/posts'); STORIES = await api('/api/stories').catch(() => []); };
 const loadFriends = async () => { F = await api('/api/friends'); SUG = await api('/api/suggestions'); };
 const loadChats = async () => { CHATS = await api('/api/chats'); };
 async function loadAdmin() {
@@ -187,7 +192,7 @@ async function startApp() {
   });
   socket.on('post:delete', id => { posts = posts.filter(p => p.id !== id); if (view === 'feed') renderFeed(); });
   socket.on('msg', async m => {
-    if (m.to === me.username && m.from !== chatWith) notifyMsg(m);
+    if (m.to === me.username && m.from !== chatWith && !(me.mutes || []).includes(m.from)) notifyMsg(m);
     if (chatWith && (m.from === chatWith || m.to === chatWith)) paint(m, true);
     if (view === 'chat') { await loadChats(); if (!chatWith) renderChats(); }
   });
@@ -211,6 +216,13 @@ async function startApp() {
     clearTimeout(typingTimer);
     typingTimer = setTimeout(() => setTyping(false), 2500);
   });
+  socket.on('notify', n => {
+    if (n.kind !== 'msg') showToast(n.text);
+    NOTIFS.unshift(n);
+    setBell(NOTIF_UNREAD + 1);
+    if (n.kind === 'story') refreshStories();
+    if ($('notifs').classList.contains('open')) paintNotifs();
+  });
   socket.on('call:offer', onOffer);
   socket.on('call:answer', async d => {
     if (!pc) return;
@@ -221,6 +233,7 @@ async function startApp() {
   socket.on('call:end', endCall);
 
   await Promise.all([loadUsers(), loadPosts(), loadFriends(), loadChats()]);
+  loadNotifs();
   applyLang();
   showView('feed');
 }
@@ -272,7 +285,7 @@ function fileHTML(f) {
   return `<a class="file" href="${esc(f.url)}" download="${esc(f.name)}">📎 ${esc(f.name)}</a>`;
 }
 function renderFeed() {
-  $('feed').innerHTML = posts.length ? posts.map(p => {
+  $('feed').innerHTML = storiesBar() + (posts.length ? posts.map(p => {
     const canDel = p.author === me.username || me.role === 'admin';
     const liked = p.likes.includes(me.username);
     return `<article class="card">
@@ -289,19 +302,14 @@ function renderFeed() {
         <button onclick="commentPost(${p.id})">${ic('comment')}<span>${p.comments.length} ${t('comment')}</span></button>
         <button onclick="sharePost(${p.id})">${ic('share')}<span>${p.shares} ${t('share')}</span></button>
       </div>
+      ${reactRow('post', p.id, p.reactions)}
       ${p.comments.slice(-2).map(c => `<div class="cmt"><b>${esc(c.name)}</b> ${esc(c.text)}</div>`).join('')}
       ${p.comments.length > 2 ? `<button class="more" onclick="commentPost(${p.id})">${t('viewAll')}</button>` : ''}
     </article>`;
-  }).join('') : `<p class="empty">${t('noPosts')}</p>`;
+  }).join('') : `<p class="empty">${t('noPosts')}</p>`);
 }
 window.likePost = id => run(() => api(`/api/posts/${id}/like`, { method: 'POST' }));
 
-window.reportPost = id => run(async () => {
-  const reason = prompt(t('reportReason'));
-  if (reason === null) return;
-  await api(`/api/posts/${id}/report`, { method: 'POST', body: { reason } });
-  alert(t('reportSent'));
-});
 window.delPost = id => run(async () => {
   if (!confirm(t('confirmDelPost'))) return;
   await api(`/api/posts/${id}`, { method: 'DELETE' });
@@ -419,6 +427,7 @@ function msgEl(m) {
   if (m.text) h += `<div>${esc(m.text)}</div>`;
   const time = new Date(m.time).toLocaleTimeString(lang === 'ar' ? 'ar' : 'en', { hour: '2-digit', minute: '2-digit' });
   h += `<div class="meta">${m.edited ? t('edited') + ' · ' : ''}${time}</div>`;
+  h += reactRow('msg', m.id, m.reactions);
   d.innerHTML = h;
   d.addEventListener('click', e => { if (!e.target.closest('audio')) openMsgMenu(m); });
   return d;
@@ -441,8 +450,9 @@ function openMsgMenu(m) {
   if (mine && (!m.type || m.type === 'text')) acts.push(['edit', 'edit', () => openEdit(m)]);
   if (mine) acts.push(['trash', 'delete', () => { if (confirm(t('confirmDelMsg'))) api(`/api/messages/${m.id}`, { method: 'DELETE' }).catch(() => {}); }, true]);
   const box = $('msg-menu');
-  box.innerHTML = `<div class="sheet menu-sheet">${acts.map(([icn, label, , danger], i) =>
+  box.innerHTML = `<div class="sheet menu-sheet"><div class="rx-menu">${REACT.map(e => `<button data-e="${e}">${e}</button>`).join('')}</div>${acts.map(([icn, label, , danger], i) =>
     `<button class="menu-item ${danger ? 'danger-t' : ''}" data-i="${i}">${ic(icn)}<span>${t(label)}</span></button>`).join('')}</div>`;
+  box.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { closeOverlay('msg-menu'); react('msg', m.id, b.dataset.e); });
   box.querySelectorAll('.menu-item').forEach(b => b.onclick = () => { closeOverlay('msg-menu'); acts[+b.dataset.i][2](); });
   openOverlay('msg-menu');
 }
@@ -517,22 +527,21 @@ function renderProfile() {
       <div class="avatar xl">${avInner(me.name, me.avatar)}</div>
       <h3>${esc(me.name)} ${me.role === 'admin' ? '<span class="role">Admin</span>' : ''}</h3>
       <small class="muted">@${esc(me.username)}</small>
+      ${me.bio ? `<p class="bio">${esc(me.bio)}</p>` : ''}
       <div class="info">${esc(me.email)}</div>
       <div class="stats" style="margin-top:18px">
         <div><b>${mine.length}</b>${t('posts')}</div>
         <div><b>${likes}</b>${t('likesGot')}</div>
         <div><b>${F.friends.length}</b>${t('friendsLbl')}</div>
       </div>
-    </div>
-    <div class="card">
-      <input id="p-name" value="${esc(me.name)}" placeholder="${t('name')}">
-      <textarea id="p-bio" rows="3" placeholder="${t('bioLabel')}">${esc(me.bio || '')}</textarea>
-      <button class="btn-grad" onclick="saveProfile()">${t('saveProfile')}</button>
+      <div class="row-btns center" style="margin-top:14px"><button class="chip ok" onclick="openProfileEdit()">${t('editProfile')}</button></div>
     </div>
     ${me.role === 'admin' ? `<div class="card"><button class="btn-grad" onclick="showView('admin')">${t('adminPanel')}</button></div>` : ''}`;
 }
-window.saveProfile = () => run(async () => {
-  me = await api('/api/me', { method: 'PUT', body: { name: $('p-name').value, bio: $('p-bio').value } });
+window.openProfileEdit = () => { $('pe-name').value = me.name || ''; $('pe-bio').value = me.bio || ''; openOverlay('pedit'); };
+window.saveProfileEdit = () => run(async () => {
+  me = await api('/api/me', { method: 'PUT', body: { name: $('pe-name').value, bio: $('pe-bio').value, avatar: me.avatar || '' } });
+  closeOverlay('pedit');
   renderProfile();
 });
 
@@ -558,12 +567,13 @@ function renderSettings() {
       <input id="s-last" value="${esc(parts.slice(1).join(' '))}" placeholder="${t('lastName')}">
       <button class="btn-grad" onclick="saveNames()">${t('saveProfile')}</button>
     </div>
-    <h4 class="grp-title">${t('changeEmail')}</h4>
+    <h4 class="grp-title">${t('security')}</h4>
     <div class="group glass pad">
       <small class="muted" style="display:block;margin-bottom:10px">${esc(me.email)}</small>
       <input id="s-email" type="email" placeholder="${t('newEmail')}" autocomplete="email">
+      <input id="s-npw" type="password" placeholder="${t('newPw2')}" autocomplete="new-password">
       <input id="s-epw" type="password" placeholder="${t('curPw')}" autocomplete="current-password">
-      <button class="btn-grad" onclick="saveEmail()">${t('saveProfile')}</button>
+      <button class="btn-grad" onclick="saveSecurity()">${t('saveAll')}</button>
     </div>
     <h4 class="grp-title">${t('privacy')}</h4>
     <div class="group glass">
@@ -581,15 +591,6 @@ function renderSettings() {
       <div class="set-row" onclick="toggleTheme()"><span class="set-ic">${ic('moon')}</span><b>${t('theme')}</b><span class="switch ${isLight() ? '' : 'on'}"><i></i></span></div>
       <div class="set-row" onclick="installApp()"><span class="set-ic">${ic('download')}</span><b>${t('install')}</b></div>
     </div>
-    <h4 class="grp-title">${t('security')}</h4>
-    <div class="group glass ${open}">
-      <div class="set-row" onclick="this.parentNode.classList.toggle('open')"><span class="set-ic">${ic('lock')}</span><b>${t('changePw')}</b><span class="chev">${ic('chev')}</span></div>
-      <div class="pw-form">
-        <input id="c-old" type="password" placeholder="${t('curPw')}" autocomplete="current-password">
-        <input id="c-new" type="password" placeholder="${t('newPw2')}" autocomplete="new-password">
-        <button class="btn-grad" onclick="changePw()">${t('saveProfile')}</button>
-      </div>
-    </div>
     <h4 class="grp-title">${t('account')}</h4>
     <div class="group glass">
       <div class="set-row" onclick="switchAccount()"><span class="set-ic">${ic('user')}</span><b>${t('switchAcc')}</b><span class="chev">${ic('chev')}</span></div>
@@ -605,19 +606,17 @@ function renderSettings() {
 window.toggleLang = toggleLang;
 window.toggleTheme = toggleTheme;
 window.switchAccount = () => logout();
-window.changePw = () => run(async () => {
-  await api('/api/me/password', { method: 'POST', body: { old: $('c-old').value, password: $('c-new').value } });
-  $('c-old').value = ''; $('c-new').value = '';
-  alert(t('pwSaved'));
-});
 window.saveNames = () => run(async () => {
   const name = ($('s-first').value.trim() + ' ' + $('s-last').value.trim()).trim() || me.name;
-  me = await api('/api/me', { method: 'PUT', body: { name, bio: me.bio || '' } });
+  me = await api('/api/me', { method: 'PUT', body: { name, bio: me.bio || '', avatar: me.avatar || '' } });
   renderSettings(); renderView();
 });
-window.saveEmail = () => run(async () => {
-  me = await api('/api/me/email', { method: 'PUT', body: { email: $('s-email').value.trim(), password: $('s-epw').value } });
-  alert(t('emailChanged'));
+window.saveSecurity = () => run(async () => {
+  const email = $('s-email').value.trim();
+  const newPassword = $('s-npw').value;
+  if (!email && !newPassword) return;
+  me = await api('/api/me/email', { method: 'PUT', body: { email, newPassword, password: $('s-epw').value } });
+  alert(email ? t('emailChanged') : t('pwSaved'));
   renderSettings();
 });
 window.toggleHide = () => run(async () => {
@@ -866,36 +865,6 @@ function userSearchHTML() {
     <div style="flex:1;min-width:0"><b>${esc(u.name)}</b><small>@${esc(u.username)}</small></div>
     <span class="dot ${u.online ? 'on' : ''}"></span></div>`).join('') || `<p class="small-empty">${t('noResults')}</p>`;
 }
-window.openUser = async u => {
-  const d = await api(`/api/users/${encodeURIComponent(u)}`);
-  const name = esc(d.username);
-  const btns = d.isMe ? '' : (d.friend
-    ? `<button class="chip ok" onclick="openChatFromProfile('${name}')">${t('sendMsg')}</button><button class="chip" onclick="fru('remove','${name}')">${t('remove')}</button>`
-    : d.pending ? `<button class="chip" onclick="fru('cancel','${name}')">${t('cancelReq')}</button>`
-    : d.incoming ? `<button class="chip ok" onclick="fru('accept','${name}')">${t('accept')}</button><button class="chip" onclick="fru('reject','${name}')">${t('reject')}</button>`
-    : `<button class="chip ok" onclick="fru('request','${name}')">${t('add')}</button>`);
-  const status = d.online ? t('online') : (d.seen ? `${t('lastSeen')}: ${ago(d.seen)}` : t('offline'));
-  $('up-title').textContent = '@' + d.username;
-  $('up-body').innerHTML = `
-    <div class="acc-box">
-      <div class="avatar xl">${avInner(d.name, d.avatar)}</div>
-      <h3>${esc(d.name)}</h3>
-      <small class="muted">@${esc(d.username)} · ${status}</small>
-      ${d.bio ? `<p class="bio">${esc(d.bio)}</p>` : ''}
-      <div class="stats up-stats" style="margin-top:14px">
-        <div><b>${d.postsCount}</b>${t('postsLbl')}</div>
-        <div><b>${d.friendsCount ?? '—'}</b>${d.friendsCount == null ? t('friendsHidden') : t('followers')}</div>
-      </div>
-      <div class="row-btns center">${btns}</div>
-    </div>
-    <div>${d.posts.map(p => `<article class="card">${p.text ? `<p>${esc(p.text)}</p>` : ''}${p.files.map(fileHTML).join('')}<small class="muted">${fmt(p.time)}</small></article>`).join('') || `<p class="small-empty">${t('noPosts')}</p>`}</div>`;
-  openLayer('uprof');
-};
-window.fru = (action, u) => run(async () => {
-  await api(`/api/friends/${action}`, { method: 'POST', body: { user: u } });
-  await loadFriends();
-  await window.openUser(u);
-});
 window.openChatFromProfile = u => { closeLayer('uprof'); openChatWith(u); };
 window.sharePost = id => {
   const list = F.friends;
@@ -940,3 +909,172 @@ $('chat-av').onclick = () => { if (chatWith) openUser(chatWith); };
 $('chat-with').onclick = () => { if (chatWith) openUser(chatWith); };
 $('share-close').onclick = () => closeOverlay('share');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+
+// ===== الإصدار 17: تفاعلات، إبلاغ بأسباب، حظر وكتم، إشعارات =====
+function reactRow(kind, id, rx) {
+  const chips = Object.entries(rx || {}).map(([e, us]) =>
+    `<span class="rchip ${us.includes(me.username) ? 'mine' : ''}" onclick="event.stopPropagation();react('${kind}',${id},'${e}')">${e} ${us.length}</span>`).join('');
+  const picker = REACT.map(e => `<button onclick="event.stopPropagation();react('${kind}',${id},'${e}')">${e}</button>`).join('');
+  return `<div class="rx" onclick="event.stopPropagation()"><div class="rchips">${chips}</div>
+    <details class="rpick"><summary>😊</summary><div class="rpicker">${picker}</div></details></div>`;
+}
+window.react = (kind, id, emoji) => run(() => api(`/api/${kind === 'post' ? 'posts' : 'messages'}/${id}/react`, { method: 'POST', body: { emoji } }));
+window.openUser = async u => {
+  const d = await api(`/api/users/${encodeURIComponent(u)}`);
+  const name = esc(d.username);
+  const b = (fn, label, cls = '') => `<button class="chip ${cls}" onclick="${fn}">${label}</button>`;
+  let btns = '';
+  if (!d.isMe) {
+    if (d.blocked) btns = b(`fru('unblock','${name}')`, t('unblockUser'), 'ok');
+    else if (d.friend) btns = b(`openChatFromProfile('${name}')`, t('sendMsg'), 'ok')
+      + b(`fru('remove','${name}')`, t('remove'))
+      + b(`fru('${d.muted ? 'unmute' : 'mute'}','${name}')`, t(d.muted ? 'unmuteUser' : 'muteUser'))
+      + b(`fru('block','${name}')`, t('blockUser'), 'danger');
+    else if (d.pending) btns = b(`fru('cancel','${name}')`, t('cancelReq')) + b(`fru('block','${name}')`, t('blockUser'), 'danger');
+    else if (d.incoming) btns = b(`fru('accept','${name}')`, t('accept'), 'ok') + b(`fru('reject','${name}')`, t('reject')) + b(`fru('block','${name}')`, t('blockUser'), 'danger');
+    else btns = b(`fru('request','${name}')`, t('add'), 'ok') + b(`fru('block','${name}')`, t('blockUser'), 'danger');
+  }
+  const status = d.online ? t('online') : (d.seen ? `${t('lastSeen')}: ${ago(d.seen)}` : t('offline'));
+  $('up-title').textContent = '@' + d.username;
+  $('up-body').innerHTML = `
+    <div class="acc-box">
+      <div class="avatar xl">${avInner(d.name, d.avatar)}</div>
+      <h3>${esc(d.name)}</h3>
+      <small class="muted">@${esc(d.username)} · ${status}</small>
+      ${d.bio ? `<p class="bio">${esc(d.bio)}</p>` : ''}
+      <div class="stats up-stats" style="margin-top:14px">
+        <div><b>${d.postsCount}</b>${t('postsLbl')}</div>
+        <div><b>${d.friendsCount ?? '—'}</b>${d.friendsCount == null ? t('friendsHidden') : t('followers')}</div>
+      </div>
+      <div class="row-btns center" style="flex-wrap:wrap">${btns}</div>
+    </div>
+    <div>${d.blocked ? '' : d.posts.map(p => `<article class="card">${p.text ? `<p>${esc(p.text)}</p>` : ''}${p.files.map(fileHTML).join('')}<small class="muted">${fmt(p.time)}</small></article>`).join('') || `<p class="small-empty">${t('noPosts')}</p>`}</div>`;
+  openLayer('uprof');
+};
+window.fru = (action, u) => run(async () => {
+  await api(`/api/friends/${action}`, { method: 'POST', body: { user: u } });
+  me = await api('/api/me');
+  await loadFriends();
+  await window.openUser(u);
+});
+window.reportPost = id => {
+  reportTarget = id;
+  $('rsn-list').innerHTML = REASON_KEYS.map(k => `<button class="menu-item" onclick="sendReport2('${k}')">${t('r_' + k)}</button>`).join('');
+  openOverlay('rsn');
+};
+window.sendReport2 = k => run(async () => {
+  await api(`/api/posts/${reportTarget}/report`, { method: 'POST', body: { reason: t('r_' + k) } });
+  closeOverlay('rsn');
+  showToast(t('reportSent'));
+});
+
+// ===== الإصدار 18: القصص (تختفي بعد 24 ساعة) =====
+async function refreshStories() {
+  STORIES = await api('/api/stories').catch(() => []);
+  if (view === 'feed') renderFeed();
+}
+function storiesBar() {
+  const mine = STORIES.filter(g => g.mine);
+  const others = STORIES.filter(g => !g.mine);
+  STORY_ORDER = [...mine, ...others];
+  return `<div class="stories">
+    <button onclick="openOverlay('scompose')"><div class="ring plus">${ic('plus')}</div><small>${t('newStory')}</small></button>
+    ${STORY_ORDER.map((g, i) => `<button onclick="openStory(${i})"><div class="ring">${avInner(g.user.name, g.user.avatar)}</div>
+      <small>${esc(g.mine ? t('myStory') : g.user.name)}</small></button>`).join('')}
+  </div>`;
+}
+function openStory(g) { storyG = g; storyI = 0; $('story').classList.add('show'); paintStory(); }
+function closeStory() { clearTimeout(storyTimer); $('story').classList.remove('show'); }
+function paintStory() {
+  clearTimeout(storyTimer);
+  const grp = STORY_ORDER[storyG];
+  if (!grp) return closeStory();
+  const s = grp.items[storyI];
+  if (!s) {
+    storyG++; storyI = 0;
+    return storyG < STORY_ORDER.length ? paintStory() : closeStory();
+  }
+  const isVideo = s.file && s.file.type && s.file.type.startsWith('video/');
+  const media = !s.file ? '' : isVideo
+    ? `<video src="${esc(s.file.url)}" autoplay playsinline controls></video>`
+    : `<img src="${esc(s.file.url)}" alt="">`;
+  $('story-box').innerHTML = `
+    <div class="story-bar">${grp.items.map((x, i) => `<i class="${i < storyI ? 'done' : i === storyI ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="story-head">
+      <div class="avatar sm">${avInner(grp.user.name, grp.user.avatar)}</div>
+      <div style="flex:1"><b>${esc(grp.user.name)}</b><small> · ${ago(s.time)}</small></div>
+      ${grp.mine ? `<button class="icon-btn glass-btn" onclick="deleteStory(${s.id})" aria-label="delete">${ic('trash')}</button>` : ''}
+      <button class="icon-btn glass-btn" onclick="closeStory()" aria-label="close">${ic('x')}</button>
+    </div>
+    <div class="story-media">${media}</div>
+    ${s.text ? `<p class="story-text">${esc(s.text)}</p>` : ''}
+    <div class="story-tap"><span onclick="storyPrev()"></span><span onclick="storyNext()"></span></div>`;
+  storyTimer = setTimeout(storyNext, isVideo ? 15000 : 5000);
+}
+window.storyNext = () => { storyI++; paintStory(); };
+window.storyPrev = () => {
+  if (storyI > 0) { storyI--; }
+  else if (storyG > 0) { storyG--; storyI = Math.max(0, STORY_ORDER[storyG].items.length - 1); }
+  paintStory();
+};
+window.closeStory = closeStory;
+window.deleteStory = id => run(async () => {
+  if (!confirm(t('confirmDelStory'))) return;
+  await api(`/api/stories/${id}`, { method: 'DELETE' });
+  closeStory();
+  await refreshStories();
+});
+window.publishStory = () => run(async () => {
+  const f = $('sc-file').files[0];
+  const text = $('sc-text').value.trim();
+  if (!f && !text) return;
+  const fd = new FormData();
+  if (f) fd.append('file', f);
+  fd.append('text', text);
+  await api('/api/stories', { method: 'POST', body: fd });
+  $('sc-file').value = ''; $('sc-text').value = '';
+  closeOverlay('scompose');
+  await refreshStories();
+  showToast(t('storyPublished'));
+});
+
+// ===== الإصدار 19: الإشعارات (الجرس) =====
+const NOTIF_ICON = { friend: 'userPlus', msg: 'chat', comment: 'comment', react: 'heart', story: 'photo' };
+let NOTIFS = [], NOTIF_UNREAD = 0;
+function setBell(n) {
+  NOTIF_UNREAD = n;
+  const b = $('bell-badge');
+  b.textContent = n > 9 ? '9+' : n;
+  b.classList.toggle('hidden', !n);
+}
+async function loadNotifs() {
+  try { const r = await api('/api/notifications'); NOTIFS = r.items; setBell(r.unread); } catch {}
+}
+function notifRow(n) {
+  return `<div class="nrow ${n.read ? '' : 'unread'}" onclick="openNotif(${n.id})">
+    <div class="nicon">${ic(NOTIF_ICON[n.kind] || 'bell')}</div>
+    <div style="flex:1;min-width:0"><div class="ntext">${esc(n.text)}</div><small class="muted">${ago(n.time)}</small></div>
+    ${n.read ? '' : '<span class="ndot"></span>'}</div>`;
+}
+function paintNotifs() {
+  $('notifs-body').innerHTML = NOTIFS.map(notifRow).join('') || `<p class="empty">${t('noNotifs')}</p>`;
+}
+window.openNotifs = async () => {
+  await loadNotifs();
+  paintNotifs();
+  openLayer('notifs');
+};
+window.markAllRead = () => run(async () => {
+  await api('/api/notifications/read', { method: 'POST' });
+  await loadNotifs();
+  paintNotifs();
+});
+window.openNotif = id => {
+  const n = NOTIFS.find(x => x.id === id);
+  if (!n) return;
+  closeLayer('notifs');
+  if (n.kind === 'msg' && n.from) return openChatWith(n.from);
+  if (n.go === 'friends') return showView('friends');
+  return showView('feed');
+};
+$('bell').onclick = () => openNotifs();

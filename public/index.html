@@ -38,6 +38,7 @@
   <header class="topbar">
     <h2 id="title"></h2>
     <div class="top-acts">
+      <button id="bell" class="icon-btn glass-btn" aria-label="notifications"><span data-ic="bell"></span><i id="bell-badge" class="nbadge hidden"></i></button>
       <button id="refresh" class="icon-btn glass-btn" aria-label="refresh"><span data-ic="refresh"></span></button>
       <button id="gear" class="icon-btn glass-btn hidden" aria-label="settings"><span data-ic="gear"></span></button>
     </div>
@@ -92,6 +93,15 @@
   <div class="layer-body" id="up-body"></div>
 </section>
 
+<section id="notifs" class="layer">
+  <header class="layer-head glass">
+    <button class="icon-btn glass-btn back" data-close="notifs" aria-label="back"><span data-ic="back"></span></button>
+    <b class="head-title" data-i18n="notifsTitle"></b>
+    <button class="chip" onclick="markAllRead()" data-i18n="markRead" style="margin-inline-end:8px"></button>
+  </header>
+  <div class="layer-body" id="notifs-body"></div>
+</section>
+
 <!-- التعليقات -->
 <section id="comments" class="layer">
   <header class="layer-head glass">
@@ -115,6 +125,40 @@
   </header>
   <div class="layer-body" id="settings-body"></div>
 </section>
+
+<div id="pedit" class="overlay hidden">
+  <div class="sheet">
+    <h3 style="margin-bottom:12px" data-i18n="editProfile"></h3>
+    <input id="pe-name" data-i18n-ph="name">
+    <textarea id="pe-bio" rows="3" data-i18n-ph="bioLabel"></textarea>
+    <div class="row-btns">
+      <button class="chip" onclick="closeOverlay('pedit')" data-i18n="cancel"></button>
+      <button class="chip ok" onclick="saveProfileEdit()" data-i18n="saveProfile"></button>
+    </div>
+  </div>
+</div>
+
+<div id="rsn" class="overlay hidden">
+  <div class="sheet menu-sheet">
+    <h3 style="padding:8px 14px" data-i18n="reportReason"></h3>
+    <div id="rsn-list"></div>
+    <button class="menu-item" onclick="closeOverlay('rsn')" data-i18n="cancel"></button>
+  </div>
+</div>
+
+<div id="story"><div id="story-box"></div></div>
+
+<div id="scompose" class="overlay hidden">
+  <div class="sheet">
+    <h3 style="margin-bottom:12px" data-i18n="newStory"></h3>
+    <input id="sc-file" type="file" accept="image/*,video/*">
+    <textarea id="sc-text" rows="2" data-i18n-ph="storyText"></textarea>
+    <div class="row-btns">
+      <button class="chip" onclick="closeOverlay('scompose')" data-i18n="cancel"></button>
+      <button class="chip ok" onclick="publishStory()" data-i18n="publish"></button>
+    </div>
+  </div>
+</div>
 
 <div id="msg-menu" class="overlay hidden"></div>
 
