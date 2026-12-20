@@ -16,7 +16,7 @@ if (!process.env.DATABASE_URL || !process.env.CLOUDINARY_CLOUD_NAME || !process.
 }
 // Neon يتطلب SSL. الشهادات موثوقة، لذلك نتحقق منها.
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: (process.env.DATABASE_URL || '').trim(),
   ssl: process.env.PGSSL === 'false' ? false : { rejectUnauthorized: true },
   max: 5,
 });
@@ -111,7 +111,7 @@ function save() {
 }
 
 // ===== الملفات: تُرفع إلى Cloudinary (خطة مجانية بدون بطاقة)، ونحفظ الرابط الآمن =====
-const CLD = { cloud: process.env.CLOUDINARY_CLOUD_NAME, key: process.env.CLOUDINARY_API_KEY, secret: process.env.CLOUDINARY_API_SECRET };
+const CLD = { cloud: (process.env.CLOUDINARY_CLOUD_NAME || '').trim(), key: (process.env.CLOUDINARY_API_KEY || '').trim(), secret: (process.env.CLOUDINARY_API_SECRET || '').trim() };
 const isUpload = u => u.startsWith('/uploads/') || u.startsWith('https://res.cloudinary.com/');
 async function storeFile(f) {
   const ts = Math.floor(Date.now() / 1000);
@@ -123,7 +123,7 @@ async function storeFile(f) {
   form.append('signature', signature);
   const r = await fetch(`https://api.cloudinary.com/v1_1/${CLD.cloud}/auto/upload`, { method: 'POST', body: form });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok || !data.secure_url) throw new Error('cloudinary upload failed: ' + ((data.error && data.error.message) || r.status));
+  if (!r.ok || !data.secure_url) throw new Error('cloudinary ' + r.status + ': ' + ((data.error && data.error.message) || 'no details'));
   return { url: data.secure_url, name: String(f.originalname || '').slice(0, 120), type: f.mimetype || '' };
 }
 // يحوّل الملفات المرفوعة إلى Cloudinary قبل وصولها للمسار
@@ -133,8 +133,8 @@ const storeMw = async (req, res, next) => {
     if (req.files) req.stored = await Promise.all(req.files.map(storeFile));
     next();
   } catch (err) {
-    console.error(err.message);
-    res.status(500).json({ error: 'generic' });
+    console.error('upload failed:', err.message);
+    res.status(500).json({ error: 'upload_failed', detail: String(err.message).slice(0, 200) });
   }
 };
 
@@ -199,10 +199,9 @@ function adminOnly(req, res, next) {
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ===== فحص الاتصال: افتح /api/health في المتصفح للتأكد من ربط Neon وCloudinary =====
+// ===== فحص الاتصال: افتح /api/health في المتصفح =====
 app.get('/api/health', wrap(async (req, res) => {
-  let database = 'error';
-  let tables = false;
+  let database = 'error', tables = false;
   try {
     await pool.query('SELECT 1');
     database = 'connected';
@@ -211,12 +210,19 @@ app.get('/api/health', wrap(async (req, res) => {
   } catch (err) {
     console.error('health db check failed:', err.message);
   }
-  res.json({
-    ok: database === 'connected' && tables,
-    database,
-    tables: tables ? 'ready' : 'missing',
-    cloudinary: CLD.cloud && CLD.key && CLD.secret ? 'configured' : 'missing',
-  });
+  let cloudinary = 'missing';
+  if (CLD.cloud && CLD.key && CLD.secret) {
+    cloudinary = 'auth_failed';
+    try {
+      const r = await fetch(`https://api.cloudinary.com/v1_1/${CLD.cloud}/usage`, {
+        headers: { Authorization: 'Basic ' + Buffer.from(`${CLD.key}:${CLD.secret}`).toString('base64') },
+      });
+      if (r.ok) cloudinary = 'connected';
+      else cloudinary = 'auth_failed_' + r.status;
+    } catch { cloudinary = 'unreachable'; }
+  }
+  res.json({ ok: database === 'connected' && tables && cloudinary === 'connected', database,
+    tables: tables ? 'ready' : 'missing', cloudinary, node: process.version });
 }));
 
 // ===== التسجيل وتسجيل الدخول =====
@@ -423,10 +429,7 @@ app.post('/api/messages/:id/react', auth, (req, res) => {
   const emoji = String(req.body.emoji || '');
   const u = req.user.username;
   if (!m || (m.from !== u && m.to !== u) || !REACTIONS.includes(emoji)) return res.status(400).json({ error: 'bad_emoji' });
-  m.reactions = m.reactions || {};
-  const list = m.reactions[emoji] || [];
-  m.reactions[emoji] = list.includes(u) ? list.filter(x => x !== u) : [...list, u];
-  if (!m.reactions[emoji].length) delete m.reactions[emoji];
+  toggleReaction(m, emoji, u);
   save();
   relay('msg:update', m.to, m); relay('msg:update', m.from, m);
   res.json(m);
@@ -548,16 +551,23 @@ app.post('/api/posts/:id/comments', auth, (req, res) => {
 });
 
 const REACTIONS = ['❤️', '😂', '😮', '😢', '🔥', '👏'];
+// كل شخص له تفاعل واحد فقط: الضغط على تفاعل جديد يستبدل القديم، والضغط على نفسه يلغيه
+function toggleReaction(obj, emoji, u) {
+  obj.reactions = obj.reactions || {};
+  const had = (obj.reactions[emoji] || []).includes(u);
+  for (const e of Object.keys(obj.reactions)) {
+    obj.reactions[e] = obj.reactions[e].filter(x => x !== u);
+    if (!obj.reactions[e].length) delete obj.reactions[e];
+  }
+  if (!had) obj.reactions[emoji] = [...(obj.reactions[emoji] || []), u];
+  return !had;
+}
 app.post('/api/posts/:id/react', auth, (req, res) => {
   const p = findPost(req.params.id);
   const emoji = String(req.body.emoji || '');
   const u = req.user.username;
   if (!p || !REACTIONS.includes(emoji) || !canSee(p, u)) return res.status(400).json({ error: 'bad_emoji' });
-  p.reactions = p.reactions || {};
-  const list = p.reactions[emoji] || [];
-  p.reactions[emoji] = list.includes(u) ? list.filter(x => x !== u) : [...list, u];
-  if (!p.reactions[emoji].length) delete p.reactions[emoji];
-  if (p.author !== u && !list.includes(u)) notify(p.author, { kind: 'react', text: `${req.user.name} تفاعل ${emoji} مع منشورك` });
+  if (toggleReaction(p, emoji, u) && p.author !== u) notify(p.author, { kind: 'react', text: `${req.user.name} تفاعل ${emoji} مع منشورك` });
   save(); broadcastPost('post:update', p); res.json(p);
 });
 
