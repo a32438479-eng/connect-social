@@ -1177,26 +1177,9 @@ document.addEventListener('play', e => {
     api(`/api/posts/${id}/view`, { method: 'POST' }).catch(() => {});
   }
 }, true);
-window.openReels = async () => {
-  const items = await api('/api/reels').catch(() => []);
-  $('reels-body').innerHTML = items.length ? items.map(reelHTML).join('') : `<p class="empty">${t('noReels')}</p>`;
-  openLayer('reels');
-};
-function reelHTML(p) {
-  const media = p.embed
-    ? `<iframe src="${esc(p.embed.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`
-    : `<video src="${esc((p.files.find(f => f.type && f.type.startsWith('video/')) || {}).url || '')}" loop playsinline controls preload="metadata"></video>`;
-  const mine = (p.likes || []).includes(me.username);
-  return `<section class="reel" data-rid="${p.id}">
-    <div class="reel-media">${media}</div>
-    <div class="reel-info"><b>${esc(p.name)}</b> <small>@${esc(p.author)}</small><p>${esc(p.text || '')}</p><small>${(p.views || []).length} ${t('views')}</small></div>
-    <div class="reel-side"><button class="${mine ? 'liked' : ''}" onclick="likePost(${p.id})">${ic('heart')}<span>${(p.likes || []).length}</span></button></div>
-  </section>`;
-}
-document.querySelector('#reels [data-close]').addEventListener('click', () => {
-  document.querySelectorAll('#reels video').forEach(v => v.pause());
-});
-$('reels-btn').onclick = () => openReels();
+
+
+
 $('rpick').onclick = e => { if (e.target.id === 'rpick') closeOverlay('rpick'); };
 window.deleteReport = id => run(async () => {
   await api(`/api/admin/reports/${id}`, { method: 'DELETE' });
@@ -1274,14 +1257,7 @@ window.openSaved = async () => {
   openLayer('savedl');
 };
 // بحث في المنشورات دون إعادة بناء الصفحة (حتى لا تتوقف الفيديوهات)
-$('psearch').oninput = e => {
-  const q = e.target.value.trim().toLowerCase();
-  document.querySelectorAll('#feed article').forEach(a => {
-    const p = posts.find(x => x.id === Number(a.dataset.pid));
-    const hit = !q || !p || (p.text || '').toLowerCase().includes(q) || (p.name || '').toLowerCase().includes(q) || p.author.includes(q);
-    a.style.display = hit ? '' : 'none';
-  });
-};
+
 // تبديل الحسابات المحفوظة على الجهاز
 function getAccounts() { try { return JSON.parse(localStorage.getItem('accounts') || '[]'); } catch { return []; } }
 function setAccounts(list) { localStorage.setItem('accounts', JSON.stringify(list)); }
@@ -1318,66 +1294,12 @@ window.logout = () => {
 // ===== الإصدار 23: إصلاحات الريلز والمحفوظات والإعجابات =====
 // الطبقات تُنقل لآخر الصفحة لتظهر فوق الإعدادات
 document.body.appendChild($('savedl'));
-document.body.appendChild($('reels'));
-function reelSide(p) {
-  const mine = (p.likes || []).includes(me.username);
-  return `<button class="${mine ? 'liked' : ''}" onclick="reelLike(${p.id})">${ic('heart')}<span>${(p.likes || []).length}</span></button>`;
-}
-function reelItem(p) {
-  let media;
-  if (p.embed) {
-    let src = p.embed.src;
-    if (p.embed.provider === 'youtube' && !src.includes('enablejsapi')) src += (src.includes('?') ? '&' : '?') + 'enablejsapi=1';
-    media = `<iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-  } else {
-    const v = p.files.find(f => f.type && f.type.startsWith('video/'));
-    media = `<video src="${esc(v ? v.url : '')}" loop playsinline controls preload="auto"></video>`;
-  }
-  return `<section class="reel" data-rid="${p.id}">
-    <div class="reel-media">${media}</div>
-    <div class="reel-info"><b>${esc(p.name)}</b> <small>@${esc(p.author)}</small><p>${esc(p.text || '')}</p><small>${(p.views || []).length} ${t('views')}</small></div>
-    <div class="reel-side">${reelSide(p)}</div></section>`;
-}
-window.reelLike = id => run(async () => {
-  const p = await api(`/api/posts/${id}/like`, { method: 'POST' });
-  const i = posts.findIndex(x => x.id === id);
-  if (i > -1) posts[i] = p;
-  const el = document.querySelector(`[data-rid="${id}"] .reel-side`);
-  if (el) el.innerHTML = reelSide(p);
-});
+
+
 // تشغيل الفيديو الظاهر فقط، وإيقاف الباقي: فيديو واحد في كل مرة
-let reelObs = null;
-function setupReels() {
-  if (reelObs) reelObs.disconnect();
-  reelObs = new IntersectionObserver(entries => {
-    for (const en of entries) {
-      const sec = en.target;
-      const v = sec.querySelector('video');
-      const ifr = sec.querySelector('iframe');
-      if (en.isIntersecting && en.intersectionRatio >= 0.6) {
-        document.querySelectorAll('#reels video').forEach(x => { if (x !== v) x.pause(); });
-        document.querySelectorAll('#reels iframe').forEach(f => {
-          if (f !== ifr && f.src.includes('youtube.com/embed')) f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
-        });
-        if (v) { v.currentTime = 0; v.play().catch(() => {}); }
-        if (ifr && ifr.src.includes('youtube.com/embed')) ifr.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
-      } else if (v) {
-        v.pause();
-      }
-    }
-  }, { root: $('reels-body'), threshold: [0, 0.6] });
-  document.querySelectorAll('#reels .reel').forEach(r => reelObs.observe(r));
-}
-window.openReels = async () => {
-  const items = await api('/api/reels').catch(() => []);
-  $('reels-body').innerHTML = items.length ? items.map(reelItem).join('') : `<p class="empty">${t('noReels')}</p>`;
-  openLayer('reels');
-  setupReels();
-};
-document.querySelector('#reels [data-close]').addEventListener('click', () => {
-  document.querySelectorAll('#reels video').forEach(v => v.pause());
-  document.querySelectorAll('#reels iframe').forEach(f => { try { f.src = f.src; } catch {} });
-});
+
+
+
 
 // صورة القصة نفسها تظهر في الدائرة (آخر قصة صورة)، وإلا صورة الحساب
 function storyThumb(g) {
@@ -1392,3 +1314,72 @@ window.clearReports = () => run(async () => {
   await loadAdmin();
   renderAdmin();
 });
+
+// ===== الإصدار 30 =====
+// بحث تلميحي: يكفي أن يتطابق جزء من الكلمات، والأقرب يظهر أولاً
+const normAr = s => String(s || '').toLowerCase().replace(/[\u064B-\u065F]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+$('psearch').oninput = e => {
+  const terms = normAr(e.target.value).split(/\s+/).filter(Boolean);
+  const feed = $('feed');
+  if (!terms.length) { renderFeed(); return; }
+  const scored = [...feed.querySelectorAll('article')].map(a => {
+    const p = posts.find(x => x.id === Number(a.dataset.pid));
+    const hay = p ? normAr([p.text, p.name, p.author, p.price].join(' ')) : '';
+    return { a, s: terms.filter(tm => hay.includes(tm)).length };
+  });
+  scored.sort((x, y) => y.s - x.s).forEach(x => { x.a.style.display = x.s ? '' : 'none'; feed.appendChild(x.a); });
+};
+
+// مجموعات المحادثة
+$('newgroup').onclick = () => {
+  $('gnew-name').value = '';
+  $('gnew-list').innerHTML = F.friends.map(f => `<label class="gpick"><input type="checkbox" value="${esc(f.username)}"><span>${esc(f.name)} <small class="muted">@${esc(f.username)}</small></span></label>`).join('') || `<p class="small-empty">${t('noFriends')}</p>`;
+  openOverlay('gnew');
+};
+$('gnew-cancel').onclick = () => closeOverlay('gnew');
+$('gnew-save').onclick = () => run(async () => {
+  const members = [...$('gnew-list').querySelectorAll('input:checked')].map(i => i.value);
+  const g = await api('/api/groups', { method: 'POST', body: { name: $('gnew-name').value.trim(), members } });
+  closeOverlay('gnew');
+  await loadChats();
+  renderChats();
+  await openChat(g.key);
+});
+$('chat-av').onclick = () => { if (chatWith && !chatWith.startsWith('g:')) openUser(chatWith); };
+$('chat-with').onclick = () => { if (chatWith && !chatWith.startsWith('g:')) openUser(chatWith); };
+const _statusBase = statusLine;
+statusLine = u => (u && u.startsWith('g:')) ? t('groupChat') : _statusBase(u);
+const _msgElBase = msgEl;
+msgEl = function (m) {
+  const el = _msgElBase(m);
+  if (chatWith && chatWith.startsWith('g:') && m.from !== me.username) el.insertAdjacentHTML('afterbegin', `<small class="gname">${esc(m.from)}</small>`);
+  return el;
+};
+
+// إشعارات الهاتف
+function b64ToU8(s) {
+  const pad = '='.repeat((4 - s.length % 4) % 4);
+  const raw = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
+}
+window.enablePush = async () => {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return alert(t('pushUnsupported'));
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') return alert(t('pushDenied'));
+  const reg = await navigator.serviceWorker.ready;
+  const { key } = await api('/api/push/key');
+  const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(key) }));
+  await api('/api/push/subscribe', { method: 'POST', body: { subscription: sub.toJSON() } });
+  showToast(t('pushOn'));
+};
+const _renderSettingsBase = renderSettings;
+renderSettings = function () {
+  _renderSettingsBase();
+  const b = $('settings-body');
+  const g = document.createElement('div');
+  g.className = 'group glass';
+  g.innerHTML = `<div class="set-row" onclick="enablePush()"><span class="set-ic">${ic('bell')}</span><b>${t('enablePush')}</b></div>`;
+  b.appendChild(g);
+  hydrate(g);
+};
+if (token && 'Notification' in window && Notification.permission === 'granted') setTimeout(() => enablePush().catch(() => {}), 4000);

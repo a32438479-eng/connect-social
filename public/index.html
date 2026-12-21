@@ -38,7 +38,6 @@
   <header class="topbar">
     <h2 id="title"></h2>
     <div class="top-acts">
-      <button id="reels-btn" class="icon-btn glass-btn" aria-label="reels"><span data-ic="play"></span></button>
       <button id="bell" class="icon-btn glass-btn" aria-label="notifications"><span data-ic="bell"></span><i id="bell-badge" class="nbadge hidden"></i></button>
       <button id="refresh" class="icon-btn glass-btn" aria-label="refresh"><span data-ic="refresh"></span></button>
       <button id="gear" class="icon-btn glass-btn hidden" aria-label="settings"><span data-ic="gear"></span></button>
@@ -47,7 +46,7 @@
 
   <section id="view-feed" class="view"><input id="psearch" class="fsearch" data-i18n-ph="searchPosts" autocomplete="off"><div id="feed"></div></section>
   <section id="view-friends" class="view"><input id="fsearch" class="fsearch" data-i18n-ph="searchUsers" autocomplete="off"><div class="seg" id="seg"></div><div id="friends-body"></div></section>
-  <section id="view-chat" class="view"><div id="chat-list"></div></section>
+  <section id="view-chat" class="view"><div class="row-btns" style="padding:8px 14px"><button id="newgroup" class="chip ok" data-i18n="newGroup"></button></div><div id="chat-list"></div></section>
   <section id="view-profile" class="view"><div id="profile"></div></section>
   <section id="view-admin" class="view"><div id="admin-body"></div></section>
 
@@ -101,15 +100,6 @@
     <button class="chip" onclick="markAllRead()" data-i18n="markRead" style="margin-inline-end:8px"></button>
   </header>
   <div class="layer-body" id="notifs-body"></div>
-</section>
-
-<section id="reels" class="layer">
-  <header class="layer-head glass">
-    <button class="icon-btn glass-btn back" data-close="reels" aria-label="back"><span data-ic="back"></span></button>
-    <b class="head-title" data-i18n="reels"></b>
-    <span style="width:40px"></span>
-  </header>
-  <div class="reels-wrap" id="reels-body"></div>
 </section>
 
 <section id="savedl" class="layer">
@@ -180,6 +170,18 @@
 </div>
 
 <div id="rpick" class="overlay hidden"><div class="rpicker big" id="rpick-list"></div></div>
+
+<div id="gnew" class="overlay hidden">
+  <div class="sheet">
+    <h3 style="margin-bottom:12px" data-i18n="newGroup"></h3>
+    <input id="gnew-name" data-i18n-ph="groupNamePh" autocomplete="off">
+    <div id="gnew-list" class="gnew-list"></div>
+    <div class="row-btns">
+      <button id="gnew-cancel" class="chip" data-i18n="cancel"></button>
+      <button id="gnew-save" class="chip ok" data-i18n="createGroup"></button>
+    </div>
+  </div>
+</div>
 
 <div id="msg-menu" class="overlay hidden"></div>
 
