@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const multer = require('multer');
 const { Server } = require('socket.io');
 const { Pool } = require('pg');
+const webpush = require('web-push');
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
@@ -31,9 +32,10 @@ const db = {
   users: {}, sessions: {}, posts: [], messages: [], friends: [], requests: [],
   reports: [], feedback: [], logs: [], blocks: [], mutes: [], stories: [], storyId: 1,
   notifications: [], notifId: 1,
+  groups: [], pushSubs: [], groupId: 1, vapid: null,
   postId: 1, msgId: 1, logId: 1, reportId: 1, feedbackId: 1, cmtId: 0,
 };
-const TABLES = ['users', 'sessions', 'posts', 'messages', 'friends', 'requests', 'reports', 'feedback', 'logs', 'blocks', 'mutes', 'stories', 'notifications', 'meta'];
+const TABLES = ['groups', 'pushsubs', 'users', 'sessions', 'posts', 'messages', 'friends', 'requests', 'reports', 'feedback', 'logs', 'blocks', 'mutes', 'stories', 'notifications', 'meta'];
 
 async function loadAll() {
   const rows = async t => (await pool.query(`SELECT k, data FROM ${t}`)).rows;
@@ -52,6 +54,10 @@ async function loadAll() {
   db.stories = (await rows('stories')).map(r => r.data).sort(byId);
   db.notifications = (await rows('notifications')).map(r => r.data).sort(byId);
   const meta = (await rows('meta')).find(r => r.k === 'counters');
+  db.groups = (await rows('groups')).map(r => r.data).sort(byId);
+  db.pushSubs = (await rows('pushsubs')).map(r => r.data);
+  const vap = (await rows('meta')).find(r => r.k === 'vapid');
+  if (vap) db.vapid = vap.data;
   if (meta) Object.assign(db, meta.data);
 }
 
@@ -72,7 +78,9 @@ function entriesOf() {
     mutes: db.mutes.map(k => [k, true]),
     stories: db.stories.map(x => [String(x.id), x]),
     notifications: db.notifications.map(n => [String(n.id), n]),
-    meta: [['counters', { postId: db.postId, msgId: db.msgId, logId: db.logId, reportId: db.reportId, feedbackId: db.feedbackId, cmtId: db.cmtId, storyId: db.storyId, notifId: db.notifId }]],
+    groups: db.groups.map(g => [String(g.id), g]),
+    pushsubs: db.pushSubs.map(x => [x.key, x]),
+    meta: [['counters', { postId: db.postId, msgId: db.msgId, logId: db.logId, reportId: db.reportId, feedbackId: db.feedbackId, cmtId: db.cmtId, storyId: db.storyId, notifId: db.notifId, groupId: db.groupId }], ['vapid', db.vapid || {}]],
   };
 }
 async function syncTable(client, table, entries) {
@@ -406,11 +414,19 @@ app.get('/api/chats', auth, (req, res) => {
     if (!db.users[other]) continue;
     if (!map[other] || map[other].time < m.time) map[other] = { user: card(other), last: m.text, time: m.time };
   }
+  for (const g of db.groups) if (g.members.includes(me)) {
+    const last = [...db.messages].reverse().find(m => m.to === 'g:' + g.id);
+    map['g:' + g.id] = { user: { username: 'g:' + g.id, name: g.name, avatar: '', online: false, seen: 0 }, last: last ? (last.text || '📎') : '', time: last ? last.time : g.time, group: true };
+  }
   res.json(Object.values(map).sort((a, b) => b.time - a.time));
 });
 
 app.get('/api/messages', auth, (req, res) => {
   const me = req.user.username, w = clean(req.query.with);
+  if (w.startsWith('g:')) {
+    const g = groupOf(w, me);
+    return res.json(g ? db.messages.filter(m => m.to === 'g:' + g.id) : []);
+  }
   res.json(db.messages.filter(m => (m.from === me && m.to === w) || (m.from === w && m.to === me)));
 });
 
@@ -496,6 +512,60 @@ app.post('/api/messages/read', auth, (req, res) => {
     if (!m.readBy.includes(me)) { m.readBy.push(me); changed = true; }
   }
   if (changed) { save(); relay('msg:seen', w, { by: me }); }
+  res.json({ ok: true });
+});
+
+// ===== إشعارات الهاتف (Web Push) =====
+function sendPush(username, payload) {
+  for (const sub of db.pushSubs.filter(x => x.username === username)) {
+    webpush.sendNotification(sub.sub, JSON.stringify(payload)).catch(err => {
+      if (err.statusCode === 404 || err.statusCode === 410) { db.pushSubs = db.pushSubs.filter(x => x.key !== sub.key); save(); }
+    });
+  }
+}
+app.get('/api/push/key', auth, (req, res) => res.json({ key: db.vapid ? db.vapid.publicKey : '' }));
+app.post('/api/push/subscribe', auth, (req, res) => {
+  const sub = req.body.subscription;
+  if (!sub || !sub.endpoint) return res.status(400).json({ error: 'bad_sub' });
+  const key = crypto.createHash('sha1').update(sub.endpoint).digest('hex');
+  db.pushSubs = db.pushSubs.filter(x => x.key !== key);
+  db.pushSubs.push({ key, username: req.user.username, sub });
+  save();
+  res.json({ ok: true });
+});
+
+// ===== مجموعات المحادثة (بين أصدقاء يختارهم المنشئ) =====
+const gidOf = to => (String(to || '').startsWith('g:') ? Number(String(to).slice(2)) : 0);
+function groupOf(to, me) { const g = db.groups.find(x => x.id === gidOf(to)); return g && g.members.includes(me) ? g : null; }
+function groupMsg(me, to, { text, type, file, replyTo }) {
+  const g = groupOf(to, me);
+  if (!g) return;
+  const body = String(text || '').trim().slice(0, 2000);
+  if (!body && !file) return;
+  const kind = ['text', 'image', 'audio'].includes(type) ? type : 'text';
+  const m = { id: db.msgId++, from: me, to: 'g:' + g.id, text: body, type: kind, time: now() };
+  if (file && isUpload(String(file.url || ''))) m.file = { url: String(file.url), name: String(file.name || '').slice(0, 120) };
+  db.messages.push(m); save();
+  for (const u of g.members) relay('msg', u, m);
+  for (const u of g.members) if (u !== me) sendPush(u, { title: g.name, body: `${db.users[me].name}: ${body || '📎'}`, url: '/' });
+}
+app.post('/api/groups', auth, (req, res) => {
+  const me = req.user.username;
+  const name = String(req.body.name || '').trim().slice(0, 40);
+  const picked = Array.isArray(req.body.members) ? req.body.members.map(clean) : [];
+  const members = [...new Set([me, ...picked])].filter(u => u === me || areFriends(me, u));
+  if (!name) return res.status(400).json({ error: 'bad_name' });
+  if (members.length < 3) return res.status(400).json({ error: 'few_members' });
+  const g = { id: db.groupId++, name, owner: me, members, time: now() };
+  db.groups.push(g); save();
+  res.json({ ...g, key: 'g:' + g.id });
+});
+app.post('/api/groups/:id/leave', auth, (req, res) => {
+  const g = db.groups.find(x => x.id === Number(req.params.id));
+  if (!g || !g.members.includes(req.user.username)) return res.status(404).json({ error: 'not_found' });
+  g.members = g.members.filter(u => u !== req.user.username);
+  if (!g.members.length) db.groups = db.groups.filter(x => x !== g);
+  save();
   res.json({ ok: true });
 });
 
@@ -665,13 +735,6 @@ app.post('/api/posts/:id/view', auth, (req, res) => {
   res.json({ views: p.views.length });
 });
 
-app.get('/api/reels', auth, (req, res) => {
-  const me = req.user.username;
-  const items = db.posts.filter(p => canSee(p, me) && (p.embed || (p.files || []).some(f => f.type && f.type.startsWith('video/'))));
-  for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
-  res.json(items.slice(0, 50));
-});
-
 app.post('/api/posts/:id/share', auth, (req, res) => {
   const p = findPost(req.params.id);
   if (!p) return res.status(404).json({ error: 'not_found' });
@@ -838,6 +901,7 @@ function notify(to, payload) {
   if (db.notifications.length > 500) db.notifications = db.notifications.slice(-500);
   save();
   relay('notify', to, n);
+  sendPush(to, { title: 'Connect', body: payload.text, url: '/' });
 }
 function relay(ev, to, payload) {
   const s = online.get(clean(to));
@@ -858,6 +922,7 @@ io.on('connection', socket => {
   io.emit('presence', [...online.keys()]);
 
   socket.on('msg:send', ({ to, text, type, file, replyTo } = {}) => {
+    if (String(to || '').startsWith('g:')) return groupMsg(me, to, { text, type, file, replyTo });
     const t = clean(to), body = String(text || '').trim().slice(0, 2000);
     const kind = ['text', 'image', 'audio'].includes(type) ? type : 'text';
     if (!db.users[t] || t === me || (!body && !file) || isBlocked(me, t)) return;
@@ -893,6 +958,8 @@ async function init() {
   // نعتبر الحالة المحمّلة محفوظة بالفعل حتى لا نعيد كتابتها عند التشغيل
   const e = entriesOf();
   for (const t of Object.keys(e)) snap[t] = new Map(e[t].map(([k, v]) => [k, JSON.stringify(v)]));
+  if (!db.vapid || !db.vapid.publicKey) { db.vapid = webpush.generateVAPIDKeys(); save(); }
+  webpush.setVapidDetails('mailto:admin@connect.local', db.vapid.publicKey, db.vapid.privateKey);
   server.listen(PORT, () => console.log('Connect running on port ' + PORT + ' (PostgreSQL)'));
 }
 
